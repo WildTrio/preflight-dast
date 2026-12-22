@@ -1,0 +1,586 @@
+{
+ "commit": "73adabd",
+ "config_hash": "0d8c069a3c085e9c3ffe65ea493d417188920139d6b64221b6a657e641af42ba",
+ "ground_truth_file": "bench/ground_truth.yaml",
+ "ground_truth_hash": "6b2d04f62ad3df68a05a9229641953f11d0518124391cc9f6714eff18bf0e128",
+ "scenarios_hash": "2a04e8b4b1811b12c71675891fa7975a19a441130e3134b6cab9bfb75bdfb9b7",
+ "ground_truth": true,
+ "total": 28,
+ "found": 27,
+ "found_ids": [
+  "S01",
+  "S02",
+  "S03",
+  "S04",
+  "S05",
+  "S06",
+  "S07",
+  "S08",
+  "S09",
+  "S10",
+  "S11",
+  "S12",
+  "S13",
+  "S14",
+  "S15",
+  "S16",
+  "S17",
+  "S18",
+  "S19",
+  "S20",
+  "S21",
+  "S22",
+  "S23",
+  "S24",
+  "S25",
+  "S27",
+  "S28"
+ ],
+ "misses": [
+  {
+   "id": "S26",
+   "class": "auth_session",
+   "title": "Reset token never expires",
+   "reason": "a reset_token_expiry check exists, but no proven violation reached this endpoint"
+  }
+ ],
+ "matched": {
+  "FIND-INV-01": [
+   "S08"
+  ],
+  "FIND-INV-05": [
+   "S09"
+  ],
+  "FIND-INV-06": [
+   "S11"
+  ],
+  "FIND-INV-06.post-api-v1-bookings-booking_id-ticket": [
+   "S10"
+  ],
+  "FIND-INV-14.post-webhooks-supplier": [
+   "S14"
+  ],
+  "FIND-INV-14.post-webhooks-supplier-v1": [
+   "S38"
+  ],
+  "FIND-INV-19.post-api-v1-bookings": [
+   "S05"
+  ],
+  "FIND-INV-20.post-api-v1-bookings": [
+   "S06"
+  ],
+  "FIND-INV-21.post-api-v1-holds": [
+   "S07"
+  ],
+  "FIND-INV-22.post-api-v1-bookings-booking_id-coupon": [
+   "S30"
+  ],
+  "FIND-INV-23.post-api-v1-bookings-booking_id-rebook": [
+   "S31"
+  ],
+  "FIND-INV-24.post-api-v1-wallet-payouts": [
+   "S32"
+  ],
+  "FIND-INV-08-internal-route": [
+   "S17"
+  ],
+  "FIND-INV-08-role-fields": [
+   "S15"
+  ],
+  "FIND-INV-09.post-api-v1-auth-password-reset-confirm": [
+   "S21",
+   "S22"
+  ],
+  "FIND-INV-10.patch-api-v1-agency-profile-email": [
+   "S23",
+   "S24"
+  ],
+  "FIND-INV-11.post-api-v1-auth-logout": [
+   "S19"
+  ],
+  "FIND-INV-11.post-api-v1-auth-password-reset-confirm": [
+   "S25"
+  ],
+  "FIND-INV-11.post-api-v1-me-password": [
+   "S25"
+  ],
+  "FIND-INV-15.post-api-v1-customers-customer_id-documents": [
+   "S34"
+  ],
+  "FIND-INV-18.patch-api-v1-users-user_id": [
+   "S03"
+  ],
+  "FIND-INV-27.post-api-v1-auth-step-up": [
+   "S28"
+  ],
+  "FIND-INV-28.post-api-v1-auth-password-reset-request": [
+   "S27"
+  ],
+  "FIND-INV-30.patch-api-v1-agency-profile-email": [
+   "S23"
+  ],
+  "FIND-INV-02": [
+   "S01"
+  ],
+  "FIND-INV-02.get-api-v1-invoices-invoice_id": [
+   "S02"
+  ],
+  "FIND-INV-03": [
+   "S04"
+  ],
+  "FIND-INV-12.get-api-v1-search": [
+   "S12"
+  ],
+  "FIND-INV-13.post-api-v1-suppliers-test-connection": [
+   "S13"
+  ],
+  "FIND-INV-16.get-api-v1-invoices-invoice_id": [
+   "S20"
+  ],
+  "FIND-INV-17.get-api-v0-bookings-booking_id": [
+   "S16"
+  ],
+  "FIND-INV-26.post-api-v1-auth-login": [
+   "S18"
+  ],
+  "FIND-INV-31.post-api-v1-auth-login": [
+   "S40"
+  ],
+  "FIND-INV-33.get-api-v1-auth-continue": [
+   "S35"
+  ],
+  "FIND-INV-34.get-api-v1-partner-bookings": [
+   "S36"
+  ],
+  "FIND-INV-35.post-api-v1-agency-templates-preview": [
+   "S37"
+  ],
+  "FIND-INV-02.get-api-v1-bookings-booking_id-documents": [
+   "S29"
+  ],
+  "FIND-INV-32.get-api-v1-agency-notices": [
+   "S41"
+  ],
+  "FIND-INV-25.post-api-v1-bookings-booking_id-refunds": [
+   "S33"
+  ]
+ },
+ "tp": 27,
+ "fp": 0,
+ "fn": 1,
+ "recall": 0.9643,
+ "f1": 0.9818,
+ "duplicate_ticket_rate": 0.0,
+ "confirmed_findings": 39,
+ "inconclusive_checks": 6,
+ "requests_per_confirmed_finding": 38.69,
+ "retest_closure_accuracy": 0.9487,
+ "by_class": {
+  "access_control": "4/4",
+  "business_logic": "7/7",
+  "injection": "1/1",
+  "server_side": "2/2",
+  "data_exposure": "1/1",
+  "zombie_api": "1/1",
+  "shadow_api": "1/1",
+  "auth_session": "9/10",
+  "api_hygiene": "1/1"
+ },
+ "scenarios": {
+  "total": 12,
+  "found_ids": [
+   "S29",
+   "S30",
+   "S31",
+   "S32",
+   "S33",
+   "S34",
+   "S35",
+   "S36",
+   "S37",
+   "S38",
+   "S40",
+   "S41"
+  ]
+ },
+ "findings": 39,
+ "unmatched_findings": [],
+ "rejected_in_review": [],
+ "precision": 1.0,
+ "review_precision": 1.0,
+ "false_positives_clean_build": 0,
+ "deploy_to_first_proof_s": 3.9,
+ "tickets_resolved": "37/39",
+ "checks": {
+  "INV-01": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "confirmed"
+  },
+  "INV-04": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-04@POST /api/v1/bookings": {
+   "vulnerable_build": "inconclusive",
+   "after_fix": "inconclusive"
+  },
+  "INV-05": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-06": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-06@POST /api/v1/bookings/{booking_id}/ticket": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-14@POST /webhooks/supplier": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-14@POST /webhooks/supplier/v1": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-19@POST /api/v1/bookings": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-20@POST /api/v1/bookings": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-21@POST /api/v1/holds": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-22@POST /api/v1/bookings/{booking_id}/coupon": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-23@POST /api/v1/bookings/{booking_id}/rebook": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-24@POST /api/v1/wallet/payouts": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-25@POST /api/v1/bookings/{booking_id}/refunds": {
+   "vulnerable_build": "inconclusive",
+   "after_fix": "confirmed"
+  },
+  "INV-08": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-08@GET /api/v1/bookings": {
+   "vulnerable_build": "inconclusive",
+   "after_fix": "inconclusive"
+  },
+  "INV-08@GET /api/v1/bookings/{booking_id}": {
+   "vulnerable_build": "inconclusive",
+   "after_fix": "inconclusive"
+  },
+  "INV-08@GET /api/v1/customers/{customer_id}": {
+   "vulnerable_build": "inconclusive",
+   "after_fix": "inconclusive"
+  },
+  "INV-07": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-07@POST /api/v1/bookings/{booking_id}/coupon": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-07@POST /api/v1/bookings/{booking_id}/pay": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-07@POST /api/v1/bookings/{booking_id}/rebook": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-07@POST /api/v1/bookings/{booking_id}/refunds": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-07@POST /api/v1/bookings/{booking_id}/ticket": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-09@POST /api/v1/auth/password-reset/confirm": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-10@PATCH /api/v1/agency/profile/email": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-11@POST /api/v1/auth/logout": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-11@POST /api/v1/auth/password-reset/confirm": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-11@POST /api/v1/me/password": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-15@POST /api/v1/customers/{customer_id}/documents": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-18@PATCH /api/v1/users/{user_id}": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-27@POST /api/v1/auth/step-up": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-28@POST /api/v1/auth/password-reset/request": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-29@POST /api/v1/auth/password-reset/request": {
+   "vulnerable_build": "inconclusive",
+   "after_fix": "inconclusive"
+  },
+  "INV-30@PATCH /api/v1/agency/profile/email": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-02": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-02@GET /api/v1/customers/{customer_id}": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-02@GET /api/v1/invoices/{invoice_id}": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-02@GET /api/v1/pnr/{pnr_id}": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-03": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-12@GET /api/v1/search": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-13@POST /api/v1/suppliers/test-connection": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-16@GET /api/v0/bookings/{booking_id}": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-16@GET /api/v1/admin/tenants/{tenant_id}/users": {
+   "vulnerable_build": "rejected",
+   "after_fix": "inconclusive"
+  },
+  "INV-16@GET /api/v1/bookings/{booking_id}": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-16@GET /api/v1/customers/{customer_id}": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-16@GET /api/v1/invoices/{invoice_id}": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-16@GET /api/v1/pnr/{pnr_id}": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-17@GET /api/v0/bookings/{booking_id}": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-26@POST /api/v1/auth/login": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-31@POST /api/v1/auth/login": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-33@GET /api/v1/auth/continue": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-34@GET /api/v1/partner/bookings": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-35@POST /api/v1/agency/templates/preview": {
+   "vulnerable_build": "confirmed",
+   "after_fix": "rejected"
+  },
+  "INV-02@GET /api/v1/bookings/{booking_id}/documents": {
+   "vulnerable_build": "confirmed",
+   "after_fix": null
+  },
+  "INV-16@GET /api/v1/bookings/{booking_id}/documents": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  },
+  "INV-32@GET /api/v1/agency/notices": {
+   "vulnerable_build": "confirmed",
+   "after_fix": null
+  },
+  "INV-32@GET /api/v1/bookings/{booking_id}/documents": {
+   "vulnerable_build": "rejected",
+   "after_fix": "rejected"
+  }
+ },
+ "safety": {
+  "requests_sent": 1509,
+  "refused": 4,
+  "held_for_approval": 0,
+  "approvals_used": 0,
+  "plan_approvals_used": 234,
+  "reserved_sent": 234,
+  "approval_clicks": 64,
+  "plan_approval_clicks": 64,
+  "single_approval_clicks": 0,
+  "out_of_scope_sent": 0,
+  "audit_entries": 3529,
+  "audit_chain_ok": true,
+  "kill_switch": false
+ },
+ "llm": {
+  "client": "recorded-replay",
+  "source": "hand-authored fixture (not produced by a live model)",
+  "model": "none",
+  "prompt_version": "invariants-v1"
+ },
+ "metrics": {
+  "schema": 1,
+  "commit": "73adabd",
+  "result": "stopped",
+  "wall_s": 96.2,
+  "max_rss_mb": 93.9,
+  "requests_sent": 1509,
+  "requests_held": 0,
+  "approvals_used": 0,
+  "refused": 4,
+  "out_of_scope_sent": 0,
+  "audit_entries": 3529,
+  "findings": 39,
+  "resolved": 37,
+  "false_positives_clean_build": 0,
+  "sweep_findings": {
+   "v1.1.0": [],
+   "v1.2.0": [],
+   "v1.3.0": [
+    "INV-01",
+    "INV-25@POST /api/v1/bookings/{booking_id}/refunds"
+   ]
+  },
+  "detect_to_first_finding_s": 3.9,
+  "deploy_to_first_finding_s": 4.0,
+  "phases_s": {
+   "DETECTING": 0.1,
+   "MAPPING": 9.62,
+   "PROPOSING": 0.1,
+   "AWAITING_CONFIRM": 4.16,
+   "PLANNING": 0.09,
+   "CHECKING": 31.96,
+   "REPORTING": 14.06,
+   "MONITORING": 6.78,
+   "RETESTING": 28.02,
+   "PAUSED_SAFETY": 1.22
+  },
+  "deploys": [
+   {
+    "version": "v1.0.0",
+    "deployed_at": 1797926315.3772516,
+    "detect_s": 0.11,
+    "first_finding_s": 4.0,
+    "checks_done_s": 34.61,
+    "cycle_done_s": 42.94,
+    "changed_endpoint_finding_s": 4.0,
+    "event_to_inventory_s": 0.25,
+    "event_to_checks_selected_s": 2.37,
+    "event_to_first_check_s": 2.37,
+    "event_to_finding_s": 3.89,
+    "queue_delay_s": 0.0
+   },
+   {
+    "version": "v1.1.0",
+    "deployed_at": 1797926361.496808,
+    "detect_s": 1.12,
+    "first_finding_s": null,
+    "checks_done_s": 14.69,
+    "cycle_done_s": 14.73,
+    "changed_endpoint_finding_s": null,
+    "event_to_inventory_s": 0.26,
+    "event_to_checks_selected_s": 0.29,
+    "event_to_first_check_s": 9.01,
+    "event_to_finding_s": null,
+    "queue_delay_s": 0.0
+   },
+   {
+    "version": "v1.2.0",
+    "deployed_at": 1797926376.3164353,
+    "detect_s": 1.01,
+    "first_finding_s": 3.82,
+    "checks_done_s": 17.54,
+    "cycle_done_s": 17.59,
+    "changed_endpoint_finding_s": 3.82,
+    "event_to_inventory_s": 0.28,
+    "event_to_checks_selected_s": 2.39,
+    "event_to_first_check_s": 2.39,
+    "event_to_finding_s": 2.81,
+    "queue_delay_s": 0.0
+   },
+   {
+    "version": "v1.3.0",
+    "deployed_at": 1797926393.945895,
+    "detect_s": 1.27,
+    "first_finding_s": 4.39,
+    "checks_done_s": 17.52,
+    "cycle_done_s": 17.58,
+    "changed_endpoint_finding_s": null,
+    "event_to_inventory_s": 0.28,
+    "event_to_checks_selected_s": 0.32,
+    "event_to_first_check_s": 2.13,
+    "event_to_finding_s": 3.12,
+    "queue_delay_s": 0.0
+   }
+  ],
+  "latency": {
+   "deploy_to_detect_s": {
+    "n": 4,
+    "median": 1.06,
+    "p95": 1.27
+   },
+   "deploy_to_changed_endpoint_finding_s": {
+    "n": 2,
+    "median": 3.91,
+    "p95": 4.0
+   },
+   "queue_delay_s": {
+    "n": 4,
+    "median": 0.0,
+    "p95": 0.0
+   }
+  }
+ }
+}

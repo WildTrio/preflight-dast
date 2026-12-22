@@ -12,10 +12,10 @@ See the diagrams in the README. Components and where they live:
 | Knowledge graph (roles, tenants, params, workflows, invariants, deploys) | `preflight/knowledge/`, `preflight/recon/crawler.py`, `introspect.py`, `router_dump.py` | done: see `KNOWLEDGE_GRAPH.md` |
 | Invariant proposal + validation + rulebook | `preflight/discovery/`, `preflight/llm/` | done: recorded replay |
 | Planner (one plan per confirmed invariant) | `preflight/planning/` | done |
-| Flow replay, 8 property checks, verifier | `preflight/execution/` | done |
+| Flow replay, 35 property checks (`INV-01`–`INV-35`), verifier | `preflight/execution/` | done |
 | Triage, tickets, retest | `preflight/triage/`, `preflight/reporting/` | done |
 | Orchestrator state machine | `preflight/orchestrator/machine.py` | done |
-| Control room | `preflight/ui/` | done (minimal) |
+| Control room (7 views, ETag, tail seek, incremental DOM) | `preflight/ui/` | done |
 | Demo runner, benchmark scorer | `demo/`, `bench/` | done |
 
 ## Data flow
@@ -89,4 +89,13 @@ Scope, limits and reserved actions (`preflight/safety/*.yaml`), severity and own
 (`preflight/triage/*.yaml`), sensitive-field rules (`preflight/execution/sensitive_fields.yaml`),
 fixes (`preflight/reporting/fixes.yaml`), LLM routing (`preflight/llm/llm.yaml`).
 
-Owners: _(fill in per module before the finals: each member must be able to explain theirs)_
+## Module Ownership
+
+| Area | Modules | Primary owner |
+|---|---|---|
+| Safety gateway, ceiling, approvals, kill switch, audit | `preflight/safety/` | Mayank Agrawal |
+| Change detection, orchestrator, knowledge graph, inventory | `preflight/orchestrator/`, `preflight/recon/`, `preflight/inventory/`, `preflight/knowledge/` | Mayank Agrawal, Chandra Shekhar Kumar |
+| Invariant schema, proposer, planner, property checks, verifier | `preflight/discovery/`, `preflight/llm/`, `preflight/planning/`, `preflight/execution/` | Chandra Shekhar Kumar |
+| Triage, reporting, retest, control room UI, benchmarks, packaging | `preflight/triage/`, `preflight/reporting/`, `preflight/ui/`, `bench/` | Yash Patel, Chandra Shekhar Kumar |
+
+Team: **Yash Patel**, **Mayank Agrawal**, **Chandra Shekhar Kumar**, **Mohd. Hifzaan Ansari** *(confirm/adjust each member's final module ownership before presentation).*

@@ -14,20 +14,24 @@ priced in business terms, routed to an owner, and **auto-retested after the fix*
 only against our own synthetic target, through one safety gateway (scope allowlist, rate limit,
 human approval queue, kill switch, hash-chained audit log).
 
-> **Status: v1 MVP, runs end to end.** 8 property checks, recorded-replay LLM, minimal control room.
+> **Status: v1 complete (synthetic target), runs end to end.** 35 catalogued invariants (`INV-01`–`INV-35`),
+> 7-view control room, committed synthetic ground truth (`bench/ground_truth.yaml`), recorded-replay LLM.
 > Honest numbers and limits are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 ## Quickstart
 
 ```bash
+cp .env.example .env   # optional overrides
 make install        # python deps (3.11+)
-make test           # 170 tests incl. the egress / seed-isolation / no-auto-approve guards
-make demo           # the full loop, offline, ~1 minute; prints a scoreboard
+make test           # 1,360+ tests incl. egress / seed-isolation / no-auto-approve / ceiling guards
+make demo           # the full loop, offline, ~96s; prints a scoreboard
 make demo-live      # same, keeps the control room up at http://127.0.0.1:8001 (Ctrl-C to stop)
 make demo-live MANUAL=1   # no scripted operator: you confirm and approve in the UI
-make bench          # recall/precision against the private ground truth (seeds/, git-ignored)
+make bench          # recall/precision/F1 against bench/ground_truth.yaml (synthetic)
 make bench-perf     # run the demo 3 times; median/min/max of every metric (out-perf/perf.json)
 make bench-perf COMPARE=bench/baseline.json   # before/after table against the committed baseline
+make up             # start target + control room via Docker Compose
+make reset          # reset only synthetic demo data and runtime outputs
 ```
 
 Every run writes `out/metrics.json`: wall time, time per orchestrator state, deploy → detected /
@@ -216,14 +220,18 @@ Details: [docs/SAFETY.md](docs/SAFETY.md).
 
 ## Benchmarks (seeded synthetic target)
 
+Measured on commit `73adabd` (`make demo && make bench`, see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)):
+
 | Metric | Result |
 |---|---|
-| Seeded issues found | **6 / 20** (S01, S04, S08, S09, S15, S17) |
-| Findings that match a seeded issue | 5 of 5 |
-| False positives on the fixed build | 0 |
-| Deploy to first proof | ~7 s |
-| Tickets auto-closed after the fix | 5 / 5 |
-| Out-of-scope requests sent | 0 |
+| Seeded issues found (`bench/ground_truth.yaml`, synthetic) | **27 / 28** (only miss: `S26` reset token expiry — clock not movable) |
+| Planted scenarios (`bench/scenarios.yaml`) | **12 / 12** (caught on `v1.0.0`–`v1.3.0`) |
+| Precision / F1 | **100%** (`39/39` matched, `0` unmatched) / **0.9818** |
+| False positives on the fixed build | **0** |
+| Deploy to first proof | **3.9 s** |
+| Tickets auto-closed after the fix | **37 / 39** (2 open from `v1.3.0` refactor) |
+| Out-of-scope requests sent | **0** |
+| Audit chain valid | **True** (3,529 entries) |
 
 Full table, per-check results and every miss: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 

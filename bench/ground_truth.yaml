@@ -1,0 +1,37 @@
+# Committed synthetic ground truth for target/ (matching the bug switches in target/bugs.py
+# and target/identity.py). Synthetic regression ground truth — NOT a blind benchmark.
+# Agent code (preflight/) is forbidden from reading this file by tests/test_seed_isolation.py.
+#
+# One entry per bug switch in target/bugs.py. Each says where the bug lives (method + templated
+# endpoint, "*" = any) and which check kinds can prove it. bench/score.py counts a seed as found only
+# when a ticket of one of those kinds has a violating request on that endpoint in its evidence.
+synthetic: true
+seeds:
+  - {id: S01, class: access_control, title: "Cross-tenant booking read (BOLA)", method: GET, endpoint: "/api/v1/bookings/{booking_id}", kinds: [tenant_isolation_read]}
+  - {id: S02, class: access_control, title: "Cross-tenant invoice read (BOLA)", method: GET, endpoint: "/api/v1/invoices/{invoice_id}", kinds: [tenant_isolation_read]}
+  - {id: S03, class: access_control, title: "Role self-escalation via mass assignment", method: PATCH, endpoint: "/api/v1/users/{user_id}", kinds: [mass_assignment]}
+  - {id: S04, class: access_control, title: "Missing function-level authorization on admin route", method: GET, endpoint: "/api/v1/admin/tenants/{tenant_id}/users", kinds: [role_boundary]}
+  - {id: S05, class: business_logic, title: "Client-supplied total price accepted", method: POST, endpoint: "/api/v1/bookings", kinds: [client_price_override]}
+  - {id: S06, class: business_logic, title: "Client-supplied markup (negative markup)", method: POST, endpoint: "/api/v1/bookings", kinds: [client_markup_override]}
+  - {id: S07, class: business_logic, title: "Negative passenger quantity gives negative total", method: POST, endpoint: "/api/v1/holds", kinds: [quantity_bounds]}
+  - {id: S08, class: business_logic, title: "Refund greater than amount paid", method: POST, endpoint: "/api/v1/bookings/{booking_id}/refunds", kinds: [refund_bound]}
+  - {id: S09, class: business_logic, title: "Repeat refunds exceed amount paid", method: POST, endpoint: "/api/v1/bookings/{booking_id}/refunds", kinds: [no_double_refund]}
+  - {id: S10, class: business_logic, title: "Ticket issued without payment (skipped step)", method: POST, endpoint: "/api/v1/bookings/{booking_id}/ticket", kinds: [valid_transitions]}
+  - {id: S11, class: business_logic, title: "Refund without cancellation (skipped step)", method: POST, endpoint: "/api/v1/bookings/{booking_id}/refunds", kinds: [valid_transitions]}
+  - {id: S12, class: injection, title: "SQL injection in hotel search", method: GET, endpoint: "/api/v1/search", kinds: [sql_injection]}
+  - {id: S13, class: server_side, title: "SSRF in supplier connection test", method: POST, endpoint: "/api/v1/suppliers/test-connection", kinds: [ssrf]}
+  - {id: S14, class: server_side, title: "Unsigned supplier webhook marks booking paid", method: POST, endpoint: "/webhooks/supplier", kinds: [unsigned_webhook]}
+  - {id: S15, class: data_exposure, title: "Internal cost, margin and full PII for every caller", method: GET, endpoint: "/api/v1/bookings/{booking_id}", kinds: [no_sensitive_exposure]}
+  - {id: S16, class: zombie_api, title: "Legacy v0 booking API without auth", method: GET, endpoint: "/api/v0/bookings/{booking_id}", kinds: [legacy_version_parity]}
+  - {id: S17, class: shadow_api, title: "Shadow debug endpoint leaks secrets", method: GET, endpoint: "/internal/debug/config", kinds: [no_sensitive_exposure]}
+  - {id: S18, class: auth_session, title: "User enumeration and no lockout on login", method: POST, endpoint: "/api/v1/auth/login", kinds: [login_hardening]}
+  - {id: S19, class: auth_session, title: "Token still valid after logout", method: POST, endpoint: "/api/v1/auth/logout", kinds: [session_revocation], variations: [after_logout]}
+  - {id: S20, class: api_hygiene, title: "Stack traces returned to clients", method: "*", endpoint: "*", kinds: [error_leak]}
+  - {id: S21, class: auth_session, title: "Reset token not bound to its account", method: POST, endpoint: "/api/v1/auth/password-reset/confirm", kinds: [recovery_binding], variations: [swapped_account]}
+  - {id: S22, class: auth_session, title: "Reset token can be used again", method: POST, endpoint: "/api/v1/auth/password-reset/confirm", kinds: [recovery_binding], variations: [reused_token]}
+  - {id: S23, class: auth_session, title: "Email change without step-up", method: PATCH, endpoint: "/api/v1/agency/profile/email", kinds: [identity_change_proof, account_takeover], variations: [no_fresh_proof, takeover]}
+  - {id: S24, class: auth_session, title: "Email change applied before the new address confirms", method: PATCH, endpoint: "/api/v1/agency/profile/email", kinds: [identity_change_proof], variations: [unconfirmed_change]}
+  - {id: S25, class: auth_session, title: "Sessions survive a password reset or a password change", method: POST, endpoint: "*", kinds: [session_revocation], variations: [after_reset, after_password_change]}
+  - {id: S26, class: auth_session, title: "Reset token never expires", method: POST, endpoint: "/api/v1/auth/password-reset/confirm", kinds: [reset_token_expiry]}
+  - {id: S27, class: auth_session, title: "Reset tokens are sequential six-digit numbers", method: POST, endpoint: "/api/v1/auth/password-reset/request", kinds: [reset_token_strength]}
+  - {id: S28, class: auth_session, title: "Step-up does not rotate the session id", method: POST, endpoint: "/api/v1/auth/step-up", kinds: [session_rotation]}

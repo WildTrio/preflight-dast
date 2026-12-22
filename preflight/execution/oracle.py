@@ -9,9 +9,8 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any
 
-from preflight.discovery.invariant_schema import CheckPlan
 from preflight.recon.api_map import path_params
 
 from .client import ApiClient, Exchange, Inconclusive
@@ -46,10 +45,6 @@ class CheckResult:
     note: str = ""
     impact: dict[str, Any] = field(default_factory=dict)
     control: list[Exchange] = field(default_factory=list)  # evidence the normal flow behaved
-
-    @property
-    def passed(self) -> bool:
-        return not self.violated
 
 
 @dataclass
@@ -162,9 +157,3 @@ def first_param(template: str) -> str:
     if not m:
         raise Inconclusive(f"{template} has no path parameter")
     return m.group(1)
-
-
-class Oracle(Protocol):
-    kind: str
-
-    def run(self, ctx: CheckContext, plan: CheckPlan, with_control: bool) -> CheckResult: ...

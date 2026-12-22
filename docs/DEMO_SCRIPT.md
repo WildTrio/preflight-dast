@@ -8,11 +8,10 @@ event, not the clock. Dry-run once before recording.
 - Layout: terminal on the left (about 40%, large font), browser on the right (about 60%) at
   `http://127.0.0.1:8001`. Browser zoom 80% so more sections fit. Dark theme.
 - Close other tabs and notifications. Type your name in **You are:** (it is remembered).
-- Command (WSL):
+- Command:
   ```bash
-  wsl -d Ubuntu-24.04-new
-  cd /mnt/c/tbo-dast
-  make demo-live PACE=1 PY=$HOME/.venvs/preflight/bin/python
+  cp .env.example .env   # optional overrides
+  make demo-live PACE=1 PY=.venv/bin/python
   ```
 - Open the UI as soon as the terminal prints `control room: http://127.0.0.1:8001`, then refresh.
 
