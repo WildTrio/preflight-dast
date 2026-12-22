@@ -66,8 +66,9 @@
   tr.row-candidate_zombie td:first-child { border-left:3px solid var(--warn); }
   tr.row-new td:first-child { border-left:3px solid var(--new); }
   .banner { background:var(--chip); border-left:4px solid var(--warn); padding:8px 10px; border-radius:4px; font-size:12px; }
-  .error-banner { background:var(--bad-bg); color:var(--bad); border:1px solid var(--bad); padding:8px 12px; border-radius:6px; font-size:13px; }
+  .error-banner { background:var(--bad-bg); color:var(--bad); border:1px solid var(--bad); padding:8px 12px; border-radius:6px; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .error-banner[hidden] { display:none; }
+  .error-close { background:transparent; border:1px solid var(--bad); color:var(--bad); padding:2px 8px; font-size:12px; }
   .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
   .tile { border:1px solid var(--line); border-radius:6px; padding:10px; }
   .tile b { display:block; font-size:22px; } .tile span { color:var(--mute); font-size:12px; }
@@ -76,7 +77,7 @@
   th { white-space:nowrap; }
   .scroll { max-height:380px; overflow:auto; }
   #timeline td:nth-child(-n+2), #checks td:first-child, #checks td:nth-child(4), #checks td:nth-child(6), #checks td:last-child,
-  #plan td:nth-child(3), #inventory td:nth-child(2) { white-space:nowrap; }
+  #plan td:nth-child(3), #inventory td:nth-child(2), #safety-events td:nth-child(-n+2) { white-space:nowrap; }
   button { font:inherit; border:1px solid var(--line); background:var(--chip); color:var(--ink); border-radius:6px; padding:5px 10px; cursor:pointer; }
   button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
   button.danger { background:var(--bad); color:#fff; border-color:var(--bad); }
@@ -116,6 +117,10 @@
 
 <main>
   <div id="err-banner" class="error-banner wide" role="alert" hidden></div>
+  <div id="action-err-banner" class="error-banner wide" role="alert" hidden>
+    <span id="action-err-text"></span>
+    <button id="action-err-close" class="error-close" type="button" aria-label="Dismiss action error">Dismiss</button>
+  </div>
 
   <section id="human-section" class="wide" aria-label="Human decisions queue">
     <div class="row" style="justify-content:space-between">
@@ -195,14 +200,14 @@
 
   <!-- 5. Safety -->
   <div id="view-safety" class="panel" role="tabpanel" aria-labelledby="tab-safety" hidden>
-    <section>
+    <section class="wide">
       <h2>Safety status</h2>
       <div id="safety"></div>
       <div class="row" style="margin-top:10px">
         <button id="kill" type="button" class="danger">Kill switch</button>
       </div>
     </section>
-    <section>
+    <section class="wide">
       <h2>Rate limits, health stops &amp; safety events</h2>
       <div id="safety-events" class="scroll"></div>
     </section>
@@ -313,10 +318,20 @@ function clearError() {
   b.hidden = true;
   b.textContent = "";
 }
+function showActionError(detail) {
+  $("action-err-text").textContent = "action failed: " + detail;
+  $("action-err-banner").hidden = false;
+}
+function clearActionError() {
+  $("action-err-banner").hidden = true;
+  $("action-err-text").textContent = "";
+}
+$("action-err-close").onclick = clearActionError;
 
 async function post(url, body) {
+  clearActionError();
   const who = $("who").value.trim();
-  if (!who) { showError("action failed", "Enter your name first (top right)."); $("who").focus(); return false; }
+  if (!who) { showActionError("Enter your name first (top right)."); $("who").focus(); return false; }
   try {
     const r = await fetch(url, {
       method: "POST",
@@ -334,14 +349,14 @@ async function post(url, body) {
           msg = text.slice(0, 200);
         }
       }
-      showError("action failed", msg);
+      showActionError(msg);
       return false;
     }
-    clearError();
+    clearActionError();
     refresh(true);
     return true;
   } catch (e) {
-    showError("server unreachable", e.message || String(e));
+    showActionError("server unreachable: " + (e.message || String(e)));
     return false;
   }
 }
@@ -363,7 +378,11 @@ let lastTimelineSig = "";
 let lastEtag = null;
 let inFlight = false;
 let olderEvents = [];
+let eventsNextBefore = null;
+let eventsHasMore = false;
 let olderAudit = [];
+let auditNextBefore = null;
+let auditHasMore = false;
 
 function syncHumanQueue(d) {
   const container = $("human");
@@ -657,37 +676,43 @@ $("status-filter").addEventListener("change", () => { if (lastData) { lastTicket
 $("inv-filter").addEventListener("change", () => { if (lastData) { lastInvSig = ""; renderInventory(lastData.inventory_detail, lastData.inventory_hosts); } });
 
 $("load-older-events").onclick = async () => {
+  const q = eventsNextBefore !== null ? "?limit=200&before_bytes=" + encodeURIComponent(eventsNextBefore) : "?limit=200";
   try {
-    const r = await fetch("/api/events?offset=0&limit=500");
-    if (!r.ok) { showError("action failed", "Could not load older events (HTTP " + r.status + ")"); return; }
+    const r = await fetch("/api/events" + q);
+    if (!r.ok) { showActionError("Could not load older events (HTTP " + r.status + ")"); return; }
     const data = await r.json();
-    olderEvents = data.events || [];
+    olderEvents = [...olderEvents, ...(data.events || [])];
+    eventsNextBefore = data.next_before ?? null;
+    eventsHasMore = Boolean(data.has_more);
     lastTimelineSig = "";
     if (lastData) renderTimeline(lastData.run || {});
-  } catch (e) { showError("server unreachable", e.message || String(e)); }
+  } catch (e) { showActionError("server unreachable: " + (e.message || String(e))); }
 };
 
 $("load-older-audit").onclick = async () => {
-  const oldest = (olderAudit.length ? olderAudit : (lastData?.audit_tail || []))[0]?.seq;
-  const q = oldest !== undefined ? "?limit=100&before_seq=" + encodeURIComponent(oldest) : "?limit=100";
+  const before = auditNextBefore !== null ? auditNextBefore : (lastData?.audit_next_before ?? null);
+  const q = before !== null ? "?limit=100&before_bytes=" + encodeURIComponent(before) : "?limit=100";
   try {
     const r = await fetch("/api/audit" + q);
-    if (!r.ok) { showError("action failed", "Could not load older audit entries (HTTP " + r.status + ")"); return; }
+    if (!r.ok) { showActionError("Could not load older audit entries (HTTP " + r.status + ")"); return; }
     const data = await r.json();
     const merged = new Map();
     [...(data.entries || []), ...olderAudit, ...(lastData?.audit_tail || [])].forEach(x => merged.set(x.seq, x));
     olderAudit = Array.from(merged.values()).sort((a, b) => a.seq - b.seq);
+    auditNextBefore = data.next_before ?? null;
+    auditHasMore = Boolean(data.has_more);
     lastAuditSig = "";
     if (lastData) renderAudit(olderAudit, Boolean(data.torn_last_line));
-  } catch (e) { showError("server unreachable", e.message || String(e)); }
+  } catch (e) { showActionError("server unreachable: " + (e.message || String(e))); }
 };
 
 function renderTimeline(run) {
   const ev = olderEvents.length ? olderEvents : (run.events || []).slice().reverse();
-  const sig = JSON.stringify({ evLen: ev.length, first: ev[0]?.ts, last: ev[ev.length - 1]?.ts, hasOlder: run.has_older_events });
+  const showMore = olderEvents.length ? eventsHasMore : Boolean(run.has_older_events);
+  const sig = JSON.stringify({ evLen: ev.length, first: ev[0]?.ts, last: ev[ev.length - 1]?.ts, showMore });
   if (sig === lastTimelineSig) return;
   lastTimelineSig = sig;
-  $("load-older-events").hidden = !(run.has_older_events && !olderEvents.length);
+  $("load-older-events").hidden = !showMore;
   $("timeline").replaceChildren(table(
     ["time", "state", "event"],
     ev.map(e => {
@@ -836,16 +861,36 @@ function render(d) {
   renderTickets(tickets);
 
   // 5. Safety
+  const rateTxt = d.current_rate_rps != null ? " | current rate: " + d.current_rate_rps + " rps" : "";
   $("safety").replaceChildren(
     el("div", safety.audit_chain_ok === false ? "bad" : "ok", "audit chain: " + (safety.audit_chain_ok === false ? "BROKEN" : "valid") + " (" + (safety.audit_entries ?? 0) + " entries)"),
-    el("div", safety.kill_switch ? "bad" : "mute", "kill switch: " + (safety.kill_switch ? "ENGAGED" : "clear")),
+    el("div", safety.kill_switch ? "bad" : "mute", "kill switch: " + (safety.kill_switch ? "ENGAGED" : "clear") + rateTxt),
     el("div", "mute", "refused: " + (safety.refused ?? 0) + " | single approvals used: " + (safety.approvals_used ?? 0) + " | requests covered by plan approvals: " + (safety.plan_approvals_used ?? 0)),
     el("div", (run.flagged_hosts || []).length ? "bad" : "mute", "new hosts flagged, not in scope, not tested: " + ((run.flagged_hosts || []).join(", ") || "none")),
   );
-  const safEvents = (d.audit_tail || []).filter(a => ["refused", "kill_switch", "rate_limit", "backoff", "human_decision", "plan_approval_requested", "plan_approval_closed"].includes(a.event));
-  $("safety-events").replaceChildren(safEvents.length
-    ? table(["#", "event", "detail"], safEvents.slice().reverse().map(a => { const r = el("tr"); td(r, a.seq); td(r, a.event); td(r, a.summary); return r; }))
-    : el("span", "mute", "no recent safety events in tail"));
+  const safEvents = d.safety_events || [];
+  const isCore = (a) => ["refused", "rate_change", "backoff", "backoff_wait", "killswitch", "policy_refused", "recovered_torn_line"].includes(a.event)
+    || (a.event === "human_decision" && ["kill_engage", "kill_release"].includes((a.data || {}).action));
+  // Show critical safety events (refused, rate_change, kill_engage/release) first, then routine approvals/decisions.
+  const orderedSafety = [
+    ...safEvents.filter(isCore).slice().reverse(),
+    ...safEvents.filter(a => !isCore(a)).slice().reverse(),
+  ];
+  const safDetail = (a) => {
+    const x = a.data || {};
+    if (a.event === "rate_change") return (x.from ?? "?") + " -> " + (x.to ?? "?") + " rps" + (x.reason ? " (" + x.reason + ")" : "");
+    if (a.event === "human_decision") return (x.action || "") + (x.by ? " by " + x.by : "") + (x.reason ? " (" + x.reason + ")" : "");
+    return a.summary || "";
+  };
+  $("safety-events").replaceChildren(orderedSafety.length
+    ? table(["#", "event", "detail"], orderedSafety.map(a => {
+        const r = el("tr");
+        td(r, a.seq);
+        td(r, a.event, isCore(a) ? "warn" : "");
+        td(r, safDetail(a));
+        return r;
+      }))
+    : el("span", "mute", "no safety events recorded"));
 
   // 6. Retest
   const retestRows = tickets.filter(t => ["Fix Deployed", "Retesting", "Resolved", "Reopened", "Inconclusive"].includes(t.status));
@@ -882,13 +927,14 @@ async function refresh(force = false) {
     const headers = (!force && lastEtag) ? { "If-None-Match": lastEtag } : {};
     const resp = await fetch("/api/state", { headers });
     if (resp.status === 304) { clearError(); return; }
-    if (!resp.ok) { showError("server unreachable", "HTTP " + resp.status); return; }
+    if (!resp.ok) { showError("server error", "HTTP " + resp.status); return; }
     const data = await resp.json();
     const etag = resp.headers.get("ETag");
-    if (etag) lastEtag = etag;
     clearError();
     try {
       render(data);
+      // Only cache ETag after a successful render so a transient render error retries next poll.
+      if (etag) lastEtag = etag;
     } catch (renderErr) {
       showError("render error", renderErr.message || String(renderErr));
     }
