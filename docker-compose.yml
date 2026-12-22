@@ -1,11 +1,15 @@
 # Synthetic local environment only — never point Preflight at production systems.
-# Start with: make up   (or: docker compose up --build)
+# Start target + control room: make up   (or: docker compose up --build)
+# Start with agent talking to http://target:8000: docker compose --profile demo up --build
 # Reset demo data: make reset
 
 services:
   target:
     build: .
-    command: ["python", "-m", "uvicorn", "target.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    command:
+      - sh
+      - -c
+      - "test -f target/data/test_accounts.yaml || python -m target.gen_data; exec python -m uvicorn target.app:app --host 0.0.0.0 --port 8000"
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
@@ -41,7 +45,7 @@ services:
 
   agent:
     build: .
-    command: ["python", "-m", "demo.run_demo", "--keep-alive"]
+    command: ["python", "-m", "preflight.orchestrator", "--config", "demo/docker.config.yaml"]
     environment:
       PREFLIGHT_OUT: /app/out
     profiles: ["demo"]
@@ -53,6 +57,7 @@ services:
     volumes:
       - preflight_out:/app/out
       - preflight_data:/app/target/data
+      - ./demo/docker.scope.yaml:/app/preflight/safety/scope.yaml:ro
     mem_limit: 512m
     cpus: 1.0
 

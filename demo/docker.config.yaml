@@ -1,0 +1,32 @@
+# Docker Compose run config for the `agent` service talking directly to `http://target:8000`.
+# Mounted with demo/docker.scope.yaml (read-only) so the shipped loopback scope.yaml stays untouched.
+target:
+  base_url: http://target:8000
+inputs:
+  har: target/data/journeys.har
+  logs_30d: target/data/access_30d.jsonl
+  logs_90d: target/data/access_90d.jsonl
+  routes: target/data/routes.json
+  service_inventory: target/service_inventory.yaml
+  log_export: target/data/access_logs.export.json
+  documented_spec: target/fixtures/documented_openapi.yaml
+  gateway_routes: target/fixtures/gateway_routes.yaml
+  host_history: target/fixtures/host_history.yaml
+  archive: target/fixtures/archive_captures.json
+  past_findings: target/fixtures/past_findings.yaml
+out_dir: out
+recordings_dir: demo/recordings
+approval_wait_seconds: 120
+confirm_wait_seconds: 120
+poll_seconds: 1
+monitor_timeout_seconds: 0
+post_fix_sweep: true
+plan_approvals: true
+credentials_file: target/data/test_accounts.yaml
+accounts:
+  - {name: acme_admin, tenant: acme, role: admin}
+  - {name: acme_agent, tenant: acme, role: agent}
+  - {name: acme_sub,   tenant: acme, role: sub_agent}
+  - {name: beta_admin, tenant: beta, role: admin}
+  - {name: beta_agent, tenant: beta, role: agent}
+  - {name: beta_sub,   tenant: beta, role: sub_agent}
