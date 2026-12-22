@@ -53,7 +53,7 @@
   .panel[hidden] { display:none; }
   section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
   .wide { grid-column:1/-1; }
-  .chip { display:inline-block; padding:2px 8px; border-radius:10px; background:var(--chip); font-size:12px; font-weight:500; }
+  .chip { display:inline-block; padding:2px 8px; border-radius:10px; background:var(--chip); font-size:12px; font-weight:500; white-space:nowrap; }
   .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); } .mute { color:var(--mute); }
   .lbl-active { color:var(--ok); background:var(--ok-bg); }
   .lbl-zombie { color:var(--zombie); background:var(--zombie-bg); }
@@ -75,7 +75,8 @@
   th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
   th { white-space:nowrap; }
   .scroll { max-height:380px; overflow:auto; }
-  #timeline td:nth-child(-n+2), #checks td:first-child, #checks td:nth-child(4), #checks td:last-child { white-space:nowrap; }
+  #timeline td:nth-child(-n+2), #checks td:first-child, #checks td:nth-child(4), #checks td:nth-child(6), #checks td:last-child,
+  #plan td:nth-child(3), #inventory td:nth-child(2) { white-space:nowrap; }
   button { font:inherit; border:1px solid var(--line); background:var(--chip); color:var(--ink); border-radius:6px; padding:5px 10px; cursor:pointer; }
   button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
   button.danger { background:var(--bad); color:#fff; border-color:var(--bad); }
@@ -625,7 +626,7 @@ function renderInventory(detail, hosts) {
       td(r, i.last_real_traffic || i.last_seen || "");
       td(r, i.window ? (i.window.complete ? "yes" : "no") : "");
       td(r, i.anonymous ? (i.anonymous.probed ? (i.anonymous.reachable ? "YES (" + i.anonymous.status + ")" : "no (" + i.anonymous.status + ")") : "not probed") : "");
-      td(r, (i.sensitive_fields || []).join(", "));
+      td(r, (i.sensitive_fields || []).map(f => typeof f === "string" ? f : (f.field ? f.field + (f.class ? " (" + f.class + ")" : "") : JSON.stringify(f))).join(", "));
       td(r, i.recommendation ? i.recommendation.action + (i.recommendation.reason ? " - " + i.recommendation.reason : "") : "");
       return r;
     }),
