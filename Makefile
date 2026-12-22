@@ -1,7 +1,7 @@
 PY ?= python
 TARGET_PORT ?= 8000
 
-.PHONY: install test lint target data demo demo-live bench bench-perf soak clean
+.PHONY: install test lint target data demo demo-live bench bench-perf soak up reset clean
 
 install:
 	$(PY) -m pip install -r requirements.txt
@@ -40,6 +40,15 @@ bench-perf:
 # 20 deploy cycles in one process: RSS, gateway overhead and the audit chain (several minutes).
 soak:
 	$(PY) -m pytest -m slow -s tests/test_soak.py
+
+# Docker Compose stack (target + control room UI).
+up:
+	docker compose up --build
+
+# Reset only synthetic demo data and runtime outputs.
+reset:
+	rm -rf out out-perf target/data
+	$(PY) -m target.gen_data
 
 clean:
 	rm -rf out out-perf .pytest_cache .ruff_cache

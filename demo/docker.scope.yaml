@@ -1,0 +1,22 @@
+# Scope override mounted read-only ONLY inside the Docker Compose `agent` service.
+# Permits the Compose `target` service on port 8000 (already inside preflight/safety/ceiling.py).
+allowed_hosts:
+  - target
+allowed_ports:
+  - 8000
+allowed_schemes:
+  - http
+allowed_methods:
+  - GET
+  - HEAD
+  - OPTIONS
+  - POST
+  - PUT
+  - PATCH
+  - DELETE
+read_only_paths:
+  - /_version
+  - /_mail/messages
+llm_hosts: []
+llm_ports:
+  - 443

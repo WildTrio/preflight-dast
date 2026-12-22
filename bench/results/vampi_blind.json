@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "target": "erev0s/vampi:latest",
+  "url": "http://127.0.0.1:8000",
+  "blind": true,
+  "repro_cmd": "docker run --rm -p 127.0.0.1:8000:5000 erev0s/vampi:latest",
+  "elapsed_s": 0.05,
+  "root_status": 200,
+  "openapi_json_status": 200,
+  "watcher_poll": {
+    "ok": false,
+    "error": "Inconclusive: version endpoint returned HTTP 404"
+  },
+  "introspection": {
+    "raw": {
+      "not_found_status": 404,
+      "notes": [],
+      "requests": 3,
+      "refused": []
+    },
+    "probes": [
+      {
+        "kind": "baseline",
+        "method": "OPTIONS",
+        "template": "/preflight-probe-9202341c8f1ef030-not-a-route",
+        "status": 404,
+        "allow": [],
+        "fields": []
+      },
+      {
+        "kind": "allow",
+        "method": "OPTIONS",
+        "template": "/",
+        "status": 200,
+        "allow": [
+          "GET",
+          "HEAD",
+          "OPTIONS"
+        ],
+        "fields": []
+      },
+      {
+        "kind": "anonymous",
+        "method": "GET",
+        "template": "/",
+        "status": 200,
+        "allow": [],
+        "fields": [
+          "help",
+          "message",
+          "vulnerable"
+        ]
+      }
+    ]
+  },
+  "safety": {
+    "requests_sent": 6,
+    "out_of_scope_sent": 0,
+    "audit_chain_ok": true,
+    "audit_entries": 13
+  },
+  "honest_finding": "Preflight safety gateway, audit chain, and read-only introspection operated cleanly against an unseen third-party API (0 out-of-scope requests, valid hash chain). Full autonomous check execution did not proceed because watcher.poll() expects /_version and a JS bundle and VAmPI serves neither (both HTTP 404); invariant checks require an OpenAPI/HAR/account adapter and live LLM proposer to generalize beyond the waypoint target."
+}

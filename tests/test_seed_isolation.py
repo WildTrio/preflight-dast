@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PKG = ROOT / "preflight"
 FORBIDDEN_IMPORTS = {"seeds", "target", "bench", "blind", "demo", "tests"}
-_PATH_SEG = re.compile(r"(^|[\\/.])(seeds|blind)([\\/.]|$)", re.IGNORECASE)
+_PATH_SEG = re.compile(r"(^|[\\/.])(seeds|blind|ground_truth)([\\/.]|$)", re.IGNORECASE)
 # "target" alone is also a channel and a Compose host name, so only paths into these folders count.
 _FOLDER = re.compile(r"(^|[\\/])(target|bench)[\\/]", re.IGNORECASE)
 

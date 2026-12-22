@@ -1,0 +1,66 @@
+# Synthetic local environment only — never point Preflight at production systems.
+# Start target + control room: make up   (or: docker compose up --build)
+# Start with agent talking to http://target:8000: docker compose --profile demo up --build
+# Reset demo data: make reset
+
+services:
+  target:
+    build: .
+    command:
+      - sh
+      - -c
+      - "test -f target/data/test_accounts.yaml || python -m target.gen_data; exec python -m uvicorn target.app:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/_version', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - preflight_data:/app/target/data
+    mem_limit: 512m
+    cpus: 1.0
+
+  ui:
+    build: .
+    command: ["python", "-m", "uvicorn", "preflight.ui.server:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      PREFLIGHT_OUT: /app/out
+      PREFLIGHT_HOOK_SECRET: ${PREFLIGHT_HOOK_SECRET:-}
+    ports:
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      target:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/state', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - preflight_out:/app/out
+    mem_limit: 256m
+    cpus: 0.5
+
+  agent:
+    build: .
+    command: ["python", "-m", "preflight.orchestrator", "--config", "demo/docker.config.yaml"]
+    environment:
+      PREFLIGHT_OUT: /app/out
+    profiles: ["demo"]
+    depends_on:
+      target:
+        condition: service_healthy
+      ui:
+        condition: service_healthy
+    volumes:
+      - preflight_out:/app/out
+      - preflight_data:/app/target/data
+      - ./demo/docker.scope.yaml:/app/preflight/safety/scope.yaml:ro
+    mem_limit: 512m
+    cpus: 1.0
+
+volumes:
+  preflight_out:
+  preflight_data:

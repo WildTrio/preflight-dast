@@ -1,4 +1,4 @@
-﻿name: ci
+name: ci
 on:
   push:
   pull_request:
@@ -15,7 +15,16 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -r requirements.txt
-      - run: ruff check .
-      - run: pytest
-      - name: Full demo loop (no private ground truth in CI)
-        run: python -m demo.run_demo
+      - name: Lint
+        run: ruff check .
+      - name: Unit, integration, e2e, safety, registry, and OpenAPI tests
+        run: pytest -rs
+      - name: Full demo loop and bench scoring
+        run: |
+          python -m demo.run_demo
+          python -m bench.score
+      - name: Speed gate against bench/baseline.json (max +25%)
+        run: python -m bench.ci_gate speed
+      - name: Docker image build check
+        if: matrix.python-version == '3.12'
+        run: docker build -t preflight:ci .

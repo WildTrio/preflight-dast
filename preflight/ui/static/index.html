@@ -5,198 +5,949 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Preflight control room</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --mute:#5b6572; --line:#dde1e6; --accent:#2d5fa8;
-          --ok:#1f7a3a; --warn:#b26a00; --bad:#b3261e; --chip:#eef1f5; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-          --bg:#0f1318; --card:#171c23; --ink:#e7eaee; --mute:#9aa5b1; --line:#2a313a; --accent:#7aa7e8;
-          --ok:#58c27d; --warn:#e0a24a; --bad:#f2837c; --chip:#222a33; } }
-  :root[data-theme="dark"] { --bg:#0f1318; --card:#171c23; --ink:#e7eaee; --mute:#9aa5b1; --line:#2a313a;
-          --accent:#7aa7e8; --ok:#58c27d; --warn:#e0a24a; --bad:#f2837c; --chip:#222a33; }
+  :root {
+    --bg:#f4f6f9; --card:#ffffff; --ink:#171c22; --mute:#4f5b67; --line:#d4dae2;
+    --accent:#1f57a8; --accent-ink:#ffffff;
+    --ok:#166534; --ok-bg:#e6f6ec;
+    --warn:#92400e; --warn-bg:#fef3c7;
+    --bad:#991b1b; --bad-bg:#fee2e2;
+    --zombie:#6b21a8; --zombie-bg:#f3e8ff;
+    --shadow:#075985; --shadow-bg:#e0f2fe;
+    --new:#0f766e; --new-bg:#ccfbf1;
+    --chip:#e9edf2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#0d1117; --card:#161b22; --ink:#e6edf3; --mute:#9aa5b1; --line:#30363d;
+      --accent:#6ea8fe; --accent-ink:#0d1117;
+      --ok:#56d364; --ok-bg:#122d1b;
+      --warn:#e3b341; --warn-bg:#33270d;
+      --bad:#ff7b72; --bad-bg:#3c1618;
+      --zombie:#d2a8ff; --zombie-bg:#2a193d;
+      --shadow:#79c0ff; --shadow-bg:#0c2d48;
+      --new:#56d4dd; --new-bg:#0d2f33;
+      --chip:#21262d;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0d1117; --card:#161b22; --ink:#e6edf3; --mute:#9aa5b1; --line:#30363d;
+    --accent:#6ea8fe; --accent-ink:#0d1117;
+    --ok:#56d364; --ok-bg:#122d1b;
+    --warn:#e3b341; --warn-bg:#33270d;
+    --bad:#ff7b72; --bad-bg:#3c1618;
+    --zombie:#d2a8ff; --zombie-bg:#2a193d;
+    --shadow:#79c0ff; --shadow-bg:#0c2d48;
+    --new:#56d4dd; --new-bg:#0d2f33;
+    --chip:#21262d;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; }
-  header { padding:14px 16px; border-bottom:1px solid var(--line); background:var(--card);
-           display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
-  h1 { font-size:17px; margin:0; } h2 { font-size:14px; margin:0 0 8px; }
-  main { padding:16px; display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); max-width:1400px; margin:auto; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header { padding:12px 16px; border-bottom:1px solid var(--line); background:var(--card);
+           display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; }
+  h1 { font-size:17px; margin:0; } h2 { font-size:15px; margin:0 0 8px; } h3 { font-size:13px; margin:10px 0 6px; }
+  nav[role="tablist"] { display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px; background:var(--card); border-bottom:1px solid var(--line); }
+  nav button[role="tab"] { background:transparent; border:1px solid transparent; padding:6px 12px; border-radius:6px; font-weight:500; }
+  nav button[role="tab"][aria-selected="true"] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  main { padding:14px 16px; max-width:1440px; margin:auto; display:grid; gap:14px; }
+  .panel { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); }
+  .panel[hidden] { display:none; }
   section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
   .wide { grid-column:1/-1; }
-  .chip { display:inline-block; padding:1px 8px; border-radius:10px; background:var(--chip); font-size:12px; }
+  .chip { display:inline-block; padding:2px 8px; border-radius:10px; background:var(--chip); font-size:12px; font-weight:500; white-space:nowrap; }
   .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); } .mute { color:var(--mute); }
-  .banner { background:var(--chip); border-left:3px solid var(--warn); padding:6px 10px; border-radius:4px; font-size:12px; }
-  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
-  .tile { border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
+  .lbl-active { color:var(--ok); background:var(--ok-bg); }
+  .lbl-zombie { color:var(--zombie); background:var(--zombie-bg); }
+  .lbl-candidate_zombie { color:var(--warn); background:var(--warn-bg); }
+  .lbl-shadow { color:var(--shadow); background:var(--shadow-bg); }
+  .lbl-new { color:var(--new); background:var(--new-bg); }
+  .lbl-unknown { color:var(--mute); background:var(--chip); }
+  tr.row-zombie td:first-child { border-left:3px solid var(--zombie); }
+  tr.row-shadow td:first-child { border-left:3px solid var(--shadow); }
+  tr.row-candidate_zombie td:first-child { border-left:3px solid var(--warn); }
+  tr.row-new td:first-child { border-left:3px solid var(--new); }
+  .banner { background:var(--chip); border-left:4px solid var(--warn); padding:8px 10px; border-radius:4px; font-size:12px; }
+  .error-banner { background:var(--bad-bg); color:var(--bad); border:1px solid var(--bad); padding:8px 12px; border-radius:6px; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .error-banner[hidden] { display:none; }
+  .error-close { background:transparent; border:1px solid var(--bad); color:var(--bad); padding:2px 8px; font-size:12px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .tile { border:1px solid var(--line); border-radius:6px; padding:10px; }
   .tile b { display:block; font-size:22px; } .tile span { color:var(--mute); font-size:12px; }
-  table { width:100%; border-collapse:collapse; font-size:13px; } th,td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); vertical-align:top; word-break:break-word; }
-  .scroll { max-height:320px; overflow:auto; }
-  #timeline td:nth-child(-n+2), #checks td:first-child { white-space:nowrap; }
-  button { font:inherit; border:1px solid var(--line); background:var(--chip); color:var(--ink); border-radius:6px; padding:4px 10px; cursor:pointer; }
-  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); } button.danger { background:var(--bad); color:#fff; border-color:var(--bad); }
-  input { font:inherit; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+  th { white-space:nowrap; }
+  .scroll { max-height:380px; overflow:auto; }
+  #timeline td:nth-child(-n+2), #checks td:first-child, #checks td:nth-child(4), #checks td:nth-child(6), #checks td:last-child,
+  #plan td:nth-child(3), #inventory td:nth-child(2), #safety-events td:nth-child(-n+2) { white-space:nowrap; }
+  button { font:inherit; border:1px solid var(--line); background:var(--chip); color:var(--ink); border-radius:6px; padding:5px 10px; cursor:pointer; }
+  button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  button.danger { background:var(--bad); color:#fff; border-color:var(--bad); }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  input, select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
   details { border:1px solid var(--line); border-radius:6px; padding:6px 10px; margin-bottom:8px; }
-  pre { white-space:pre-wrap; word-break:break-word; background:var(--chip); padding:6px; border-radius:4px; margin:4px 0; font-size:12px; }
+  summary { cursor:pointer; padding:2px 0; }
+  pre { white-space:pre-wrap; word-break:break-word; background:var(--chip); padding:8px; border-radius:4px; margin:4px 0; font-size:12px; }
   .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .card { border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin-bottom:8px; }
+  .card { border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:8px; }
   .card dl { display:grid; grid-template-columns:max-content 1fr; gap:2px 10px; margin:6px 0; font-size:13px; }
   .card dt { color:var(--mute); } .card dd { margin:0; word-break:break-word; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
 </style>
 </head>
 <body>
 <header>
   <h1>Preflight control room</h1>
-  <span id="state" class="chip">IDLE</span>
+  <span id="state" class="chip" aria-live="polite">IDLE</span>
   <span id="version" class="mute"></span>
-  <span class="row"><label class="mute" for="who">You are:</label><input id="who" placeholder="your name" size="14"></span>
-  <button id="theme">Theme</button>
+  <span class="row">
+    <label class="mute" for="who">You are:</label>
+    <input id="who" placeholder="your name" size="14" autocomplete="name">
+  </span>
+  <button id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
 </header>
+
+<nav role="tablist" aria-label="Control room views">
+  <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true">Overview</button>
+  <button type="button" role="tab" id="tab-timeline" aria-controls="view-timeline" aria-selected="false">Deployment timeline</button>
+  <button type="button" role="tab" id="tab-inventory" aria-controls="view-inventory" aria-selected="false">API inventory</button>
+  <button type="button" role="tab" id="tab-findings" aria-controls="view-findings" aria-selected="false">Findings</button>
+  <button type="button" role="tab" id="tab-safety" aria-controls="view-safety" aria-selected="false">Safety</button>
+  <button type="button" role="tab" id="tab-retest" aria-controls="view-retest" aria-selected="false">Retest</button>
+  <button type="button" role="tab" id="tab-audit" aria-controls="view-audit" aria-selected="false">Evidence and audit</button>
+</nav>
+
 <main>
-  <section class="wide"><div id="llm" class="banner"></div></section>
-  <section class="wide"><h2>Scoreboard</h2><div id="tiles" class="tiles"></div></section>
-  <section><h2>Timeline</h2><div id="timeline" class="scroll"></div></section>
-  <section><h2>Safety</h2><div id="safety"></div>
-    <div class="row" style="margin-top:8px"><button id="kill" class="danger">Kill switch</button></div>
-    <h2 style="margin-top:12px">Needs a human</h2><div id="human"></div></section>
-  <section class="wide"><h2>Invariants and checks</h2><div id="checks" class="scroll"></div></section>
-  <section class="wide"><h2>Findings and tickets</h2><div id="tickets"></div></section>
-  <section class="wide"><h2>Why each check was selected or skipped</h2><div id="plan" class="scroll"></div></section>
-  <section><h2>Endpoint inventory</h2><div id="inventory" class="scroll"></div></section>
-  <section><h2>Audit log (last entries)</h2><div id="audit" class="scroll"></div></section>
+  <div id="err-banner" class="error-banner wide" role="alert" hidden></div>
+  <div id="action-err-banner" class="error-banner wide" role="alert" hidden>
+    <span id="action-err-text"></span>
+    <button id="action-err-close" class="error-close" type="button" aria-label="Dismiss action error">Dismiss</button>
+  </div>
+
+  <section id="human-section" class="wide" aria-label="Human decisions queue">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">Needs a human</h2>
+      <span id="human-count" class="chip mute">0 waiting</span>
+    </div>
+    <div id="human" style="margin-top:8px"></div>
+  </section>
+
+  <!-- 1. Overview -->
+  <div id="view-overview" class="panel" role="tabpanel" aria-labelledby="tab-overview">
+    <section class="wide"><div id="llm" class="banner"></div></section>
+    <section class="wide"><h2>Scoreboard &amp; risk summary</h2><div id="tiles" class="tiles"></div></section>
+    <section class="wide"><h2>Deploy trend</h2><div id="trend" class="scroll"></div></section>
+    <section class="wide"><h2>Invariants and checks</h2><div id="checks" class="scroll"></div></section>
+  </div>
+
+  <!-- 2. Deployment timeline -->
+  <div id="view-timeline" class="panel" role="tabpanel" aria-labelledby="tab-timeline" hidden>
+    <section class="wide">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Deployment timeline</h2>
+        <button id="load-older-events" type="button" hidden>Load older events</button>
+      </div>
+      <div id="timeline" class="scroll" style="margin-top:8px"></div>
+    </section>
+    <section class="wide"><h2>Deploy timings (metrics.json)</h2><div id="deploy-timings" class="scroll"></div></section>
+    <section class="wide"><h2>Why each check was selected or skipped</h2><div id="plan" class="scroll"></div></section>
+    <section class="wide"><h2>Knowledge graph (endpoint → roles → workflow)</h2><div id="kg" class="scroll"></div></section>
+  </div>
+
+  <!-- 3. API inventory -->
+  <div id="view-inventory" class="panel" role="tabpanel" aria-labelledby="tab-inventory" hidden>
+    <section class="wide">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Endpoint inventory</h2>
+        <label class="row mute">Filter label:
+          <select id="inv-filter">
+            <option value="">All</option>
+            <option value="active">active</option>
+            <option value="shadow">shadow</option>
+            <option value="zombie">zombie</option>
+            <option value="candidate_zombie">candidate_zombie</option>
+            <option value="new">new</option>
+            <option value="unknown">unknown</option>
+          </select>
+        </label>
+      </div>
+      <div id="inventory" class="scroll" style="margin-top:8px"></div>
+    </section>
+    <section class="wide"><h2>Hosts &amp; scope notes</h2><div id="inv-hosts"></div></section>
+  </div>
+
+  <!-- 4. Findings -->
+  <div id="view-findings" class="panel" role="tabpanel" aria-labelledby="tab-findings" hidden>
+    <section class="wide">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Findings and tickets</h2>
+        <div class="row">
+          <label class="mute" for="sev-filter">Severity:</label>
+          <select id="sev-filter">
+            <option value="">All</option><option value="critical">critical</option>
+            <option value="high">high</option><option value="medium">medium</option><option value="low">low</option>
+          </select>
+          <label class="mute" for="status-filter">Status:</label>
+          <select id="status-filter">
+            <option value="">All</option><option value="Needs Review">Needs Review</option>
+            <option value="Ticketed">Ticketed</option><option value="Reopened">Reopened</option>
+            <option value="Resolved">Resolved</option><option value="Rejected">Rejected</option>
+            <option value="Accepted Risk">Accepted Risk</option>
+          </select>
+        </div>
+      </div>
+      <div id="tickets" style="margin-top:8px"></div>
+    </section>
+  </div>
+
+  <!-- 5. Safety -->
+  <div id="view-safety" class="panel" role="tabpanel" aria-labelledby="tab-safety" hidden>
+    <section class="wide">
+      <h2>Safety status</h2>
+      <div id="safety"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="kill" type="button" class="danger">Kill switch</button>
+      </div>
+    </section>
+    <section class="wide">
+      <h2>Rate limits, health stops &amp; safety events</h2>
+      <div id="safety-events" class="scroll"></div>
+    </section>
+  </div>
+
+  <!-- 6. Retest -->
+  <div id="view-retest" class="panel" role="tabpanel" aria-labelledby="tab-retest" hidden>
+    <section class="wide"><h2>Ticket retest status</h2><div id="retest-tickets" class="scroll"></div></section>
+    <section class="wide"><h2>Checks after fix deploy</h2><div id="retest-checks" class="scroll"></div></section>
+  </div>
+
+  <!-- 7. Evidence and audit -->
+  <div id="view-audit" class="panel" role="tabpanel" aria-labelledby="tab-audit" hidden>
+    <section class="wide">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Audit log (redacted, replayable)</h2>
+        <button id="load-older-audit" type="button">Load older entries</button>
+      </div>
+      <div id="audit-warning" class="banner" style="margin-top:8px" hidden></div>
+      <div id="audit" class="scroll" style="margin-top:8px"></div>
+    </section>
+    <section class="wide"><h2>Benchmark recall &amp; misses</h2><div id="bench" class="scroll"></div></section>
+  </div>
 </main>
+
 <script>
 const $ = (id) => document.getElementById(id);
-const openTickets = new Set();   // ticket ids the viewer has expanded; survives the 1s refresh
-let lastTicketSig = "";          // only redraw the ticket list when its data changed
-let lastPlanSig = "";            // the same for the plan explanation
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-function td(row, v, cls) { const c = el("td", cls, v === null || v === undefined ? "" : String(v)); row.appendChild(c); return c; }
-function table(head, rows) { const t = el("table"); const h = el("tr"); head.forEach(x => h.appendChild(el("th", "", x))); t.appendChild(h); rows.forEach(r => t.appendChild(r)); return t; }
-const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
-$("who").value = store("who") || ""; $("who").addEventListener("input", e => store("who", e.target.value));
-$("theme").onclick = () => { const r = document.documentElement; const d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches); r.dataset.theme = d ? "light" : "dark"; };
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const td = (row, v, cls) => {
+  const c = el("td", cls, v === null || v === undefined ? "" : String(v));
+  row.appendChild(c);
+  return c;
+};
+const table = (head, rows) => {
+  const t = el("table");
+  const h = el("tr");
+  head.forEach(x => h.appendChild(el("th", "", x)));
+  t.appendChild(h);
+  rows.forEach(r => t.appendChild(r));
+  return t;
+};
+const dl = (pairs) => {
+  const l = el("dl");
+  pairs.forEach(([k, v]) => {
+    if (v === undefined || v === null || v === "") return;
+    l.appendChild(el("dt", "", k));
+    l.appendChild(el("dd", "", String(v)));
+  });
+  return l;
+};
+const store = (k, v) => {
+  try {
+    if (v === undefined) return localStorage.getItem(k);
+    localStorage.setItem(k, v);
+  } catch (e) { return null; }
+  return null;
+};
+
+$("who").value = store("who") || "";
+$("who").addEventListener("input", e => store("who", e.target.value));
+$("theme").onclick = () => {
+  const r = document.documentElement;
+  const d = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  r.dataset.theme = d ? "light" : "dark";
+};
+
+// Accessible tabs with keyboard navigation
+const tabs = Array.from(document.querySelectorAll('nav button[role="tab"]'));
+function activateTab(tab) {
+  tabs.forEach(t => {
+    const active = t === tab;
+    t.setAttribute("aria-selected", active ? "true" : "false");
+    const panel = $(t.getAttribute("aria-controls"));
+    if (panel) panel.hidden = !active;
+  });
+  store("tab", tab.id);
+}
+tabs.forEach((tab, idx) => {
+  tab.addEventListener("click", () => activateTab(tab));
+  tab.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { tabs[(idx + 1) % tabs.length].focus(); activateTab(tabs[(idx + 1) % tabs.length]); }
+    else if (e.key === "ArrowLeft") { tabs[(idx - 1 + tabs.length) % tabs.length].focus(); activateTab(tabs[(idx - 1 + tabs.length) % tabs.length]); }
+  });
+});
+const savedTab = store("tab");
+if (savedTab && $(savedTab)) activateTab($(savedTab));
+
 const sevCls = { critical: "bad", high: "bad", medium: "warn", low: "mute" };
-const statusCls = { confirmed: "bad", rejected: "ok", inconclusive: "warn", blocked_by_policy: "warn", error: "warn",
-  "Needs Review": "warn", Confirmed: "bad", Ticketed: "bad", Reopened: "bad", "Fix Deployed": "warn", Retesting: "warn",
-  Inconclusive: "warn",
-  Resolved: "ok", Rejected: "mute", "Accepted Risk": "mute" };
+const statusCls = {
+  confirmed: "bad", rejected: "ok", inconclusive: "warn", blocked_by_policy: "warn", error: "warn",
+  "Needs Review": "warn", Confirmed: "bad", Ticketed: "bad", Reopened: "bad",
+  "Fix Deployed": "warn", Retesting: "warn", Inconclusive: "warn",
+  Resolved: "ok", Rejected: "mute", "Accepted Risk": "mute",
+};
+
+function showError(kind, detail) {
+  const b = $("err-banner");
+  b.textContent = detail ? kind + ": " + detail : kind;
+  b.hidden = false;
+}
+function clearError() {
+  const b = $("err-banner");
+  b.hidden = true;
+  b.textContent = "";
+}
+function showActionError(detail) {
+  $("action-err-text").textContent = "action failed: " + detail;
+  $("action-err-banner").hidden = false;
+}
+function clearActionError() {
+  $("action-err-banner").hidden = true;
+  $("action-err-text").textContent = "";
+}
+$("action-err-close").onclick = clearActionError;
 
 async function post(url, body) {
-  const who = $("who").value.trim(); if (!who) { alert("Enter your name first (top right)."); return; }
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ by: who, ...(body || {}) }) });
-  if (!r.ok) alert((await r.json()).detail || "request failed"); refresh();
+  clearActionError();
+  const who = $("who").value.trim();
+  if (!who) { showActionError("Enter your name first (top right)."); $("who").focus(); return false; }
+  try {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ by: who, ...(body || {}) }),
+    });
+    if (!r.ok) {
+      let msg = "HTTP " + r.status;
+      const text = await r.text();
+      if (text) {
+        try {
+          const parsed = JSON.parse(text);
+          msg = parsed.detail || parsed.error || msg;
+        } catch (e) {
+          msg = text.slice(0, 200);
+        }
+      }
+      showActionError(msg);
+      return false;
+    }
+    clearActionError();
+    refresh(true);
+    return true;
+  } catch (e) {
+    showActionError("server unreachable: " + (e.message || String(e)));
+    return false;
+  }
 }
+
 $("kill").onclick = () => { if (confirm("Stop everything now?")) post("/api/kill"); };
 
-function render(d) {
-  const run = d.run || {}, score = d.score || {}, safety = run.safety || {}, sb = run.scoreboard || {};
-  $("state").textContent = run.state || "IDLE"; $("version").textContent = run.version ? "deployed: " + run.version : "";
-  const llm = run.llm || {};
-  $("llm").textContent = llm.client ? "Invariants proposed by: " + llm.client + " | source: " + (llm.source || "n/a") + " | model: " + (llm.model || "n/a") + " | prompt " + (llm.prompt_version || "n/a") : "LLM step not run yet";
+// State caches for incremental DOM updates so clicks on buttons are never dropped
+const openTickets = new Set();
+const loadedEvidence = new Map();
+const humanNodes = new Map();   // key -> { node, sig }
+let lastData = null;
+let lastPlanSig = "";
+let lastTicketSig = "";
+let lastCheckSig = "";
+let lastInvSig = "";
+let lastKgSig = "";
+let lastAuditSig = "";
+let lastTimelineSig = "";
+let lastEtag = null;
+let inFlight = false;
+let olderEvents = [];
+let eventsNextBefore = null;
+let eventsHasMore = false;
+let olderAudit = [];
+let auditNextBefore = null;
+let auditHasMore = false;
 
+function syncHumanQueue(d) {
+  const container = $("human");
+  const desired = new Map();
+  const awaiting = d.awaiting_confirmation || [];
+  const low = d.low_confidence || [];
+
+  if (awaiting.length) {
+    const key = "confirm-invariants";
+    const sig = JSON.stringify({ awaiting, low });
+    desired.set(key, {
+      sig,
+      build: () => {
+        const box = el("div", "card");
+        box.dataset.key = key;
+        box.appendChild(el("div", "", "Confirm the proposed invariants: " + awaiting.join(", ")));
+        const row = el("div", "row");
+        row.style.marginTop = "6px";
+        const b = el("button", "primary", "Confirm set (not low-confidence)");
+        b.type = "button";
+        b.onclick = () => post("/api/invariants/confirm");
+        row.appendChild(b);
+        low.forEach(id => {
+          const lb = el("button", "", "Confirm " + id + " (low confidence)");
+          lb.type = "button";
+          lb.onclick = () => post("/api/invariants/" + encodeURIComponent(id) + "/confirm");
+          row.appendChild(lb);
+        });
+        box.appendChild(row);
+        return box;
+      },
+    });
+  }
+
+  (d.pending_plan_approvals || []).forEach(a => {
+    const key = "plan:" + a.id;
+    const sig = JSON.stringify(a);
+    desired.set(key, {
+      sig,
+      build: () => {
+        const b = a.binding || {}, box = el("div", "card");
+        box.dataset.key = key;
+        const head = el("div", "row");
+        head.append(el("span", "chip lbl-candidate_zombie", "plan approval"), el("b", "", b.plan + " on " + b.version));
+        box.appendChild(head);
+        box.appendChild(dl([
+          ["check", b.check + ": " + b.label],
+          ["approves", "up to " + b.budget + " reserved requests, for " + Math.round((b.ttl_s || 0) / 60) + " min after you approve"],
+          ["rules", (b.rules || []).join(", ")],
+          ["personas", (b.personas || []).join(", ")],
+        ]));
+        box.appendChild(table(
+          ["method", "path", "rule", "amount", "recorded example body (redacted)"],
+          (b.endpoints || []).map(e => {
+            const r = el("tr");
+            td(r, e.method); td(r, e.template); td(r, e.rule);
+            td(r, e.amount ?? ""); td(r, JSON.stringify(e.example_body));
+            return r;
+          }),
+        ));
+        (b.variations || []).forEach(v => box.appendChild(el("div", "mute", "variation: " + v)));
+        box.appendChild(el("div", "mute", "Anything outside this (another path, persona or plan, or past the budget or time) still asks you one request at a time."));
+        const row = el("div", "row");
+        row.style.marginTop = "6px";
+        const ap = el("button", "primary", "Approve plan");
+        ap.type = "button";
+        ap.onclick = () => post("/api/plan-approvals/" + encodeURIComponent(a.id) + "/approve");
+        const dn = el("button", "", "Deny plan");
+        dn.type = "button";
+        dn.onclick = () => {
+          const reason = prompt("Reason for denying this plan (optional):", "");
+          if (reason !== null) post("/api/plan-approvals/" + encodeURIComponent(a.id) + "/deny", { reason });
+        };
+        row.append(ap, dn);
+        box.appendChild(row);
+        return box;
+      },
+    });
+  });
+
+  (d.pending_approvals || []).forEach(a => {
+    const key = "apr:" + a.id;
+    const sig = JSON.stringify(a);
+    desired.set(key, {
+      sig,
+      build: () => {
+        const box = el("div", "card");
+        box.dataset.key = key;
+        const head = el("div", "row");
+        head.append(el("span", "chip", a.rule), el("b", "", a.method + " " + (a.path || a.url.replace(/^https?:\/\/[^/]+/, ""))));
+        box.appendChild(head);
+        box.appendChild(dl([
+          ["check", a.purpose],
+          ["persona", a.persona || a.actor],
+          ["amount", a.amount],
+          ["body (redacted)", a.body || "(none)"],
+        ]));
+        const row = el("div", "row");
+        row.style.marginTop = "6px";
+        const ap = el("button", "primary", "Approve");
+        ap.type = "button";
+        ap.onclick = () => post("/api/approvals/" + encodeURIComponent(a.id) + "/approve");
+        const dn = el("button", "", "Deny");
+        dn.type = "button";
+        dn.onclick = () => {
+          const reason = prompt("Reason for denying this request (optional):", "");
+          if (reason !== null) post("/api/approvals/" + encodeURIComponent(a.id) + "/deny", { reason });
+        };
+        row.append(ap, dn);
+        box.appendChild(row);
+        return box;
+      },
+    });
+  });
+
+  $("human-count").textContent = desired.size + " waiting";
+  if (desired.size === 0) {
+    humanNodes.clear();
+    if (!container.firstChild || container.firstChild.dataset?.empty !== "1") {
+      const empty = el("span", "mute", "nothing waiting");
+      empty.dataset.empty = "1";
+      container.replaceChildren(empty);
+    }
+    return;
+  }
+
+  // Remove empty placeholder if present
+  if (container.firstChild && container.firstChild.dataset?.empty === "1") container.replaceChildren();
+
+  // Remove vanished items
+  for (const [key, entry] of humanNodes.entries()) {
+    if (!desired.has(key)) {
+      entry.node.remove();
+      humanNodes.delete(key);
+    }
+  }
+  // Keep unchanged nodes intact so in-progress clicks never get lost!
+  for (const [key, spec] of desired.entries()) {
+    const existing = humanNodes.get(key);
+    if (existing && existing.sig === spec.sig) continue;
+    const nextNode = spec.build();
+    if (existing) container.replaceChild(nextNode, existing.node);
+    else container.appendChild(nextNode);
+    humanNodes.set(key, { node: nextNode, sig: spec.sig });
+  }
+}
+
+async function loadTicketEvidence(ticketId, container) {
+  if (loadedEvidence.has(ticketId)) {
+    renderEvidenceBox(loadedEvidence.get(ticketId), container);
+    return;
+  }
+  container.replaceChildren(el("div", "mute", "Loading evidence..."));
+  try {
+    const r = await fetch("/api/tickets/" + encodeURIComponent(ticketId));
+    if (!r.ok) { container.replaceChildren(el("div", "bad", "Failed to load evidence (HTTP " + r.status + ")")); return; }
+    const full = await r.json();
+    loadedEvidence.set(ticketId, full);
+    renderEvidenceBox(full, container);
+  } catch (e) {
+    container.replaceChildren(el("div", "bad", "Failed to load evidence: " + (e.message || String(e))));
+  }
+}
+
+function renderEvidenceBox(full, container) {
+  const ex = (e) => el("pre", "", e.label + " as " + (e.actor || "anonymous") + "\n" + e.method + " " + e.path + " -> HTTP " + e.status + "\nrequest: " + JSON.stringify(e.request_body) + "\nresponse: " + e.response);
+  const nodes = [];
+  const ev = full.evidence || {};
+  nodes.push(el("div", "mute", "Normal flow (control)"));
+  (ev.control || []).forEach(e => nodes.push(ex(e)));
+  nodes.push(el("div", "mute", "Violation"));
+  (ev.proof || []).forEach(e => nodes.push(ex(e)));
+  nodes.push(el("div", "mute", "Reproduce" + (full.repro_sh ? " (full state rebuild: out/tickets/" + full.repro_sh + ")" : "")));
+  nodes.push(el("pre", "", full.curl || "(none)"));
+  container.replaceChildren(...nodes);
+}
+
+function renderTickets(tickets) {
+  const sevFilter = $("sev-filter").value;
+  const stFilter = $("status-filter").value;
+  const filtered = (tickets || []).filter(t => (!sevFilter || t.severity === sevFilter) && (!stFilter || t.status === stFilter));
+  const sig = JSON.stringify({ filtered, sevFilter, stFilter });
+  if (sig === lastTicketSig) return;
+  lastTicketSig = sig;
+  const tk = $("tickets");
+  if (!filtered.length) { tk.replaceChildren(el("span", "mute", "no findings match")); return; }
+  tk.replaceChildren(...filtered.map(t => {
+    const dt = el("details");
+    const sm = el("summary");
+    const evBox = el("div");
+    dt.open = openTickets.has(t.id);
+    if (dt.open) loadTicketEvidence(t.id, evBox);
+    dt.addEventListener("toggle", () => {
+      if (dt.open) { openTickets.add(t.id); loadTicketEvidence(t.id, evBox); }
+      else openTickets.delete(t.id);
+    });
+    sm.append(
+      el("b", "", t.id + " "),
+      el("span", "chip " + (sevCls[t.severity] || ""), t.severity),
+      document.createTextNode(" "),
+      el("span", "chip " + (statusCls[t.status] || ""), t.status),
+      document.createTextNode(" " + t.title),
+    );
+    dt.appendChild(sm);
+    const own = t.owner || {};
+    dt.appendChild(el("div", "", "Owner: " + (own.team || "unassigned") + " (" + (own.contact || "no contact") + "; " + (own.source || "ownership rule") + ", confidence " + (own.confidence || "n/a") + ")"));
+    const sc = t.scope || {}, rv = t.review || {};
+    dt.appendChild(el("div", "", "Class/kind: " + (t.kind || "n/a") + " | Confidence: " + (t.confidence || "n/a") + " | root cause: " + (t.root_cause_key || t.dedupe_key || "") + " | review: " + (rv.status || "n/a") + (rv.by ? " by " + rv.by + " (" + rv.reason + ")" : "")));
+    dt.appendChild(el("div", "", "Affected: tenants " + ((sc.tenants || []).join(", ") || "-") + "; roles " + ((sc.roles || []).join(", ") || "-") + "; first seen " + (t.first_seen_version || t.opened_on_version || "") + ", last seen " + (t.last_seen_version || "")));
+    if ((t.also_affects || []).length) dt.appendChild(el("div", "", "Also affects: " + t.also_affects.map(x => x.method + " " + x.endpoint).join(", ")));
+    if (t.known) dt.appendChild(el("div", "warn", "Known before: " + t.known.note));
+    if (t.status === "Needs Review" || ["Ticketed", "Reopened", "Confirmed", "Fix Deployed"].includes(t.status)) {
+      const bar = el("div", "row");
+      bar.style.margin = "6px 0";
+      const act = (label, path, ask) => {
+        const b = el("button", "", label);
+        b.type = "button";
+        b.onclick = () => {
+          const reason = prompt(ask);
+          if (reason && reason.trim()) post("/api/findings/" + encodeURIComponent(t.id) + "/" + path, { reason });
+        };
+        return b;
+      };
+      if (t.status === "Needs Review") {
+        bar.append(
+          act("Confirm finding", "confirm", "Why is this a real finding?"),
+          act("Reject (false positive)", "reject", "Why is it not a real finding? (counts against precision)"),
+        );
+      }
+      bar.append(act("Accept risk", "accept-risk", "Why is this risk accepted, and until when?"));
+      dt.appendChild(bar);
+    }
+    dt.appendChild(el("div", "", "Impact: " + (t.impact || "")));
+    dt.appendChild(el("div", "", "Suggested fix: " + (t.suggested_fix || "")));
+    dt.appendChild(el("div", "mute", "Reproduced " + (t.reproduced ?? 0) + "x; deploy to proof " + (t.seconds_deploy_to_proof ?? "n/a") + " s"));
+    dt.appendChild(evBox);
+    if ((t.history || []).length) {
+      dt.appendChild(el("div", "mute", "History"));
+      dt.appendChild(el("pre", "", t.history.map(x => new Date(x.ts * 1000).toLocaleTimeString() + "  " + (x.version || "") + "  " + x.event + ": " + x.detail).join("\n")));
+    }
+    return dt;
+  }));
+}
+
+function renderInventory(detail, hosts) {
+  const f = $("inv-filter").value;
+  const rows = (detail || []).filter(i => !f || i.label === f);
+  const sig = JSON.stringify({ rows, hosts, f });
+  if (sig === lastInvSig) return;
+  lastInvSig = sig;
+  $("inventory").replaceChildren(table(
+    ["endpoint", "label", "owner", "last seen", "window complete", "anonymous GET", "sensitive fields", "recommendation"],
+    rows.map(i => {
+      const r = el("tr", "row-" + (i.label || "unknown"));
+      td(r, i.endpoint);
+      const lc = el("td");
+      lc.appendChild(el("span", "chip lbl-" + (i.label || "unknown"), i.label || "unknown"));
+      r.appendChild(lc);
+      td(r, i.owner?.team || "");
+      td(r, i.last_real_traffic || i.last_seen || "");
+      td(r, i.window ? (i.window.complete ? "yes" : "no") : "");
+      td(r, i.anonymous ? (i.anonymous.probed ? (i.anonymous.reachable ? "YES (" + i.anonymous.status + ")" : "no (" + i.anonymous.status + ")") : "not probed") : "");
+      td(r, (i.sensitive_fields || []).map(f => typeof f === "string" ? f : (f.field ? f.field + (f.class ? " (" + f.class + ")" : "") : JSON.stringify(f))).join(", "));
+      td(r, i.recommendation ? i.recommendation.action + (i.recommendation.reason ? " - " + i.recommendation.reason : "") : "");
+      return r;
+    }),
+  ));
+  if (!(hosts || []).length) {
+    $("inv-hosts").replaceChildren(el("span", "mute", "no extra host notes"));
+  } else {
+    $("inv-hosts").replaceChildren(table(
+      ["host", "address", "current", "sources", "first seen", "last seen", "status"],
+      hosts.map(h => {
+        const r = el("tr");
+        const notTested = String(h.status || "").toLowerCase().includes("not tested");
+        td(r, h.host || "", notTested ? "warn" : "");
+        td(r, h.address || "");
+        td(r, h.current === undefined ? "" : (h.current ? "yes" : "no"));
+        td(r, (h.sources || []).join(", "));
+        td(r, h.first_seen || "");
+        td(r, h.last_seen || "");
+        td(r, h.status || "", notTested ? "warn" : "ok");
+        return r;
+      }),
+    ));
+  }
+}
+
+$("sev-filter").addEventListener("change", () => { if (lastData) { lastTicketSig = ""; renderTickets(lastData.tickets); } });
+$("status-filter").addEventListener("change", () => { if (lastData) { lastTicketSig = ""; renderTickets(lastData.tickets); } });
+$("inv-filter").addEventListener("change", () => { if (lastData) { lastInvSig = ""; renderInventory(lastData.inventory_detail, lastData.inventory_hosts); } });
+
+$("load-older-events").onclick = async () => {
+  const q = eventsNextBefore !== null ? "?limit=200&before_bytes=" + encodeURIComponent(eventsNextBefore) : "?limit=200";
+  try {
+    const r = await fetch("/api/events" + q);
+    if (!r.ok) { showActionError("Could not load older events (HTTP " + r.status + ")"); return; }
+    const data = await r.json();
+    olderEvents = [...olderEvents, ...(data.events || [])];
+    eventsNextBefore = data.next_before ?? null;
+    eventsHasMore = Boolean(data.has_more);
+    lastTimelineSig = "";
+    if (lastData) renderTimeline(lastData.run || {});
+  } catch (e) { showActionError("server unreachable: " + (e.message || String(e))); }
+};
+
+$("load-older-audit").onclick = async () => {
+  const before = auditNextBefore !== null ? auditNextBefore : (lastData?.audit_next_before ?? null);
+  const q = before !== null ? "?limit=100&before_bytes=" + encodeURIComponent(before) : "?limit=100";
+  try {
+    const r = await fetch("/api/audit" + q);
+    if (!r.ok) { showActionError("Could not load older audit entries (HTTP " + r.status + ")"); return; }
+    const data = await r.json();
+    const merged = new Map();
+    [...(data.entries || []), ...olderAudit, ...(lastData?.audit_tail || [])].forEach(x => merged.set(x.seq, x));
+    olderAudit = Array.from(merged.values()).sort((a, b) => a.seq - b.seq);
+    auditNextBefore = data.next_before ?? null;
+    auditHasMore = Boolean(data.has_more);
+    lastAuditSig = "";
+    if (lastData) renderAudit(olderAudit, Boolean(data.torn_last_line));
+  } catch (e) { showActionError("server unreachable: " + (e.message || String(e))); }
+};
+
+function renderTimeline(run) {
+  const ev = olderEvents.length ? olderEvents : (run.events || []).slice().reverse();
+  const showMore = olderEvents.length ? eventsHasMore : Boolean(run.has_older_events);
+  const sig = JSON.stringify({ evLen: ev.length, first: ev[0]?.ts, last: ev[ev.length - 1]?.ts, showMore });
+  if (sig === lastTimelineSig) return;
+  lastTimelineSig = sig;
+  $("load-older-events").hidden = !showMore;
+  $("timeline").replaceChildren(table(
+    ["time", "state", "event"],
+    ev.map(e => {
+      const r = el("tr");
+      td(r, new Date(e.ts * 1000).toLocaleTimeString());
+      td(r, e.state);
+      td(r, e.msg);
+      return r;
+    }),
+  ));
+}
+
+function renderAudit(entries, torn) {
+  const sig = JSON.stringify({ n: entries.length, first: entries[0]?.seq, last: entries[entries.length - 1]?.seq, torn });
+  if (sig === lastAuditSig) return;
+  lastAuditSig = sig;
+  const warn = $("audit-warning");
+  warn.hidden = !torn;
+  if (torn) warn.textContent = "Note: the last line of audit.jsonl was incomplete (still being written) and was safely skipped.";
+  $("audit").replaceChildren(table(
+    ["#", "event", "detail"],
+    entries.slice().reverse().map(a => {
+      const r = el("tr");
+      td(r, a.seq);
+      td(r, a.event);
+      td(r, a.summary);
+      return r;
+    }),
+  ));
+}
+
+function render(d) {
+  lastData = d;
+  const run = d.run || {}, score = d.score || {}, safety = run.safety || {}, sb = run.scoreboard || {};
+  const tickets = d.tickets || [], metrics = d.metrics || {};
+
+  $("state").textContent = run.state || "IDLE";
+  $("version").textContent = run.version ? "deployed: " + run.version : "";
+  const llm = run.llm || {};
+  $("llm").textContent = llm.client
+    ? "Invariants proposed by: " + llm.client + " | source: " + (llm.source || "n/a") + " | model: " + (llm.model || "n/a") + " | prompt " + (llm.prompt_version || "n/a")
+    : "LLM step not run yet";
+
+  // 1. Overview
+  const confirmedCritHigh = tickets.filter(t => ["critical", "high"].includes(t.severity) && !["Rejected", "Accepted Risk", "Resolved"].includes(t.status)).length;
+  const openAny = tickets.some(t => !["Resolved", "Rejected"].includes(t.status));
+  const risk = confirmedCritHigh > 0 ? "HIGH" : (openAny ? "MEDIUM" : "LOW");
+  const riskLabel = confirmedCritHigh > 0 ? "current risk (" + confirmedCritHigh + " open crit/high)" : "current risk";
   const tiles = [
+    [riskLabel, risk],
     ["found / seeded", score.total ? score.found + " / " + score.total : (sb.findings ?? 0) + " found"],
     ["regression sweep findings (this deploy)", (sb.sweep_findings || {})[run.version]?.length ?? "pending"],
     ["deploy to first proof", sb.deploy_to_first_proof_s != null ? sb.deploy_to_first_proof_s + " s" : "n/a"],
     ["out-of-scope requests sent", safety.out_of_scope_sent ?? 0],
-    ["requests sent", safety.requests_sent ?? 0], ["held for approval", safety.held_for_approval ?? 0],
+    ["requests sent", safety.requests_sent ?? 0],
+    ["held for approval", safety.held_for_approval ?? 0],
     ["approval clicks before / after", (safety.reserved_sent ?? 0) + " / " + (safety.approval_clicks ?? 0)],
     ["tickets resolved", (sb.resolved ?? 0) + " / " + (sb.findings ?? 0)],
   ];
-  const tl = $("tiles"); tl.replaceChildren(...tiles.map(([k, v]) => { const t = el("div", "tile"); t.appendChild(el("b", "", v)); t.appendChild(el("span", "", k)); return t; }));
+  $("tiles").replaceChildren(...tiles.map(([k, v]) => {
+    const t = el("div", "tile"); t.appendChild(el("b", "", String(v))); t.appendChild(el("span", "", k)); return t;
+  }));
 
-  const ev = (run.events || []).slice(-60).reverse();
-  $("timeline").replaceChildren(table(["time", "state", "event"], ev.map(e => { const r = el("tr"); td(r, new Date(e.ts * 1000).toLocaleTimeString()); td(r, e.state); td(r, e.msg); return r; })));
+  const deploys = metrics.deploys || [];
+  $("trend").replaceChildren(deploys.length
+    ? table(["version", "detect (s)", "first finding (s)", "checks done (s)"], deploys.map(x => {
+        const r = el("tr"); td(r, x.version); td(r, x.detect_s ?? "n/a"); td(r, x.first_finding_s ?? "n/a"); td(r, x.checks_done_s ?? "n/a"); return r;
+      }))
+    : el("span", "mute", "no deploy metrics yet (written after run finishes)"));
 
-  const s = $("safety"); s.replaceChildren(
-    el("div", safety.audit_chain_ok === false ? "bad" : "ok", "audit chain: " + (safety.audit_chain_ok === false ? "BROKEN" : "valid") + " (" + (safety.audit_entries ?? 0) + " entries)"),
-    el("div", safety.kill_switch ? "bad" : "mute", "kill switch: " + (safety.kill_switch ? "ENGAGED" : "clear")),
-    el("div", "mute", "refused: " + (safety.refused ?? 0) + " | single approvals used: " + (safety.approvals_used ?? 0) + " | requests covered by plan approvals: " + (safety.plan_approvals_used ?? 0)),
-    el("div", (run.flagged_hosts || []).length ? "bad" : "mute", "new hosts flagged, not in scope, not tested: " + ((run.flagged_hosts || []).join(", ") || "none")));
-
-  const h = $("human"); const items = [];
-  if ((d.awaiting_confirmation || []).length) {
-    const box = el("div"); box.appendChild(el("div", "", "Confirm the proposed invariants: " + d.awaiting_confirmation.join(", ")));
-    const b = el("button", "primary", "Confirm set (not low-confidence)"); b.onclick = () => post("/api/invariants/confirm"); box.appendChild(b);
-    (d.low_confidence || []).forEach(id => { const lb = el("button", "", "Confirm " + id + " (low confidence)"); lb.onclick = () => post("/api/invariants/" + id + "/confirm"); box.appendChild(lb); });
-    items.push(box);
-  }
-  const dl = (pairs) => { const l = el("dl"); pairs.forEach(([k, v]) => { if (v === undefined || v === null || v === "") return; l.append(el("dt", "", k), el("dd", "", String(v))); }); return l; };
-  (d.pending_plan_approvals || []).forEach(a => {
-    const b = a.binding || {}, box = el("div", "card");
-    const head = el("div", "row"); head.append(el("span", "chip warn", "plan approval"), el("b", "", b.plan + " on " + b.version)); box.appendChild(head);
-    box.appendChild(dl([["check", b.check + ": " + b.label], ["approves", "up to " + b.budget + " reserved requests, for " + Math.round((b.ttl_s || 0) / 60) + " min after you approve"],
-      ["rules", (b.rules || []).join(", ")], ["personas", (b.personas || []).join(", ")]]));
-    box.appendChild(table(["method", "path", "rule", "amount", "recorded example body (redacted)"], (b.endpoints || []).map(e => { const r = el("tr"); td(r, e.method); td(r, e.template); td(r, e.rule); td(r, e.amount ?? ""); td(r, JSON.stringify(e.example_body)); return r; })));
-    (b.variations || []).forEach(v => box.appendChild(el("div", "mute", "variation: " + v)));
-    box.appendChild(el("div", "mute", "Anything outside this (another path, persona or plan, or past the budget or time) still asks you one request at a time."));
-    const row = el("div", "row"); const ap = el("button", "primary", "Approve plan"); ap.onclick = () => post("/api/plan-approvals/" + a.id + "/approve");
-    const dn = el("button", "", "Deny plan"); dn.onclick = () => post("/api/plan-approvals/" + a.id + "/deny"); row.append(ap, dn); box.appendChild(row); items.push(box);
-  });
-  (d.pending_approvals || []).forEach(a => {
-    const box = el("div", "card"); const head = el("div", "row");
-    head.append(el("span", "chip", a.rule), el("b", "", a.method + " " + (a.path || a.url.replace(/^https?:\/\/[^/]+/, "")))); box.appendChild(head);
-    box.appendChild(dl([["check", a.purpose], ["persona", a.persona || a.actor], ["amount", a.amount], ["body (redacted)", a.body || "(none)"]]));
-    const row = el("div", "row"); const ap = el("button", "primary", "Approve"); ap.onclick = () => post("/api/approvals/" + a.id + "/approve");
-    const dn = el("button", "", "Deny"); dn.onclick = () => post("/api/approvals/" + a.id + "/deny"); row.append(ap, dn); box.appendChild(row); items.push(box);
-  });
-  h.replaceChildren(...(items.length ? items : [el("span", "mute", "nothing waiting")]));
-
-  const inv = {}; (run.invariants || []).forEach(i => inv[i.id] = i);
+  // Checks table
+  const inv = {}; (run.invariants || []).forEach(i => { inv[i.id] = i; });
   const ids = Object.keys(Object.assign({}, inv, run.checks || {})).sort();
-  $("checks").replaceChildren(table(["id", "invariant", "endpoint", "confidence", "check result", "after fix", "s"], ids.map(id => {
-    const i = inv[id] || {}, c = (run.checks || {})[id] || {}, r = el("tr");
-    td(r, id); td(r, i.statement || c.check); td(r, (i.method || "") + " " + (i.endpoint || c.endpoint || ""));
-    td(r, i.confidence !== undefined ? i.confidence + (i.low_confidence ? " (human)" : "") : "");
-    td(r, c.status ? c.status + " - " + c.reason : (i.status || ""), statusCls[c.status] || "");
-    td(r, c.after_fix || "", statusCls[c.after_fix] || ""); td(r, c.seconds ?? ""); return r; })));
+  const checkSig = JSON.stringify({ ids, checks: run.checks, inv });
+  if (checkSig !== lastCheckSig) {
+    lastCheckSig = checkSig;
+    $("checks").replaceChildren(table(
+      ["id", "invariant", "endpoint", "confidence", "check result", "after fix", "s"],
+      ids.map(id => {
+        const i = inv[id] || {}, c = (run.checks || {})[id] || {}, r = el("tr");
+        td(r, id); td(r, i.statement || c.check); td(r, (i.method || "") + " " + (i.endpoint || c.endpoint || ""));
+        td(r, i.confidence !== undefined ? i.confidence + (i.low_confidence ? " (human)" : "") : "");
+        td(r, c.status ? c.status + " - " + c.reason : (i.status || ""), statusCls[c.status] || "");
+        td(r, c.after_fix || "", statusCls[c.after_fix] || ""); td(r, c.seconds ?? "");
+        return r;
+      }),
+    ));
+    $("retest-checks").replaceChildren(table(
+      ["id", "endpoint", "vulnerable build", "after fix"],
+      ids.map(id => {
+        const c = (run.checks || {})[id] || {}, r = el("tr");
+        td(r, id); td(r, c.endpoint || ""); td(r, c.status || "", statusCls[c.status] || ""); td(r, c.after_fix || "", statusCls[c.after_fix] || "");
+        return r;
+      }),
+    ));
+  }
+
+  // Human decisions queue (stable DOM nodes!)
+  syncHumanQueue(d);
+
+  // 2. Timeline + timings + plan + knowledge graph
+  renderTimeline(run);
+  $("deploy-timings").replaceChildren(deploys.length
+    ? table(["version", "detect_s", "event_to_inventory_s", "event_to_checks_selected_s", "first_finding_s", "checks_done_s"],
+        deploys.map(x => {
+          const r = el("tr");
+          td(r, x.version); td(r, x.detect_s ?? "n/a"); td(r, x.event_to_inventory_s ?? "n/a");
+          td(r, x.event_to_checks_selected_s ?? "n/a"); td(r, x.first_finding_s ?? "n/a"); td(r, x.checks_done_s ?? "n/a");
+          return r;
+        }))
+    : el("span", "mute", "no metrics.json yet"));
 
   const plan = d.plan || {}, planSig = JSON.stringify(plan);
-  if (planSig !== lastPlanSig) { lastPlanSig = planSig;
+  if (planSig !== lastPlanSig) {
+    lastPlanSig = planSig;
     const rows = [];
     Object.entries(plan.endpoints || {}).forEach(([ep, r]) => {
-      r.selected.forEach(x => { const tr = el("tr"); td(tr, ep); td(tr, x.id); td(tr, "selected", "ok"); td(tr, x.why); rows.push(tr); });
-      r.skipped.forEach(x => { const tr = el("tr"); td(tr, ep); td(tr, x.invariant); td(tr, "skipped", "mute"); td(tr, x.why); rows.push(tr); });
+      (r.selected || []).forEach(x => { const tr = el("tr"); td(tr, ep); td(tr, x.id); td(tr, "selected", "ok"); td(tr, x.why); rows.push(tr); });
+      (r.skipped || []).forEach(x => { const tr = el("tr"); td(tr, ep); td(tr, x.invariant); td(tr, "skipped", "mute"); td(tr, x.why); rows.push(tr); });
     });
     const sm = plan.summary;
-    $("plan").replaceChildren(el("div", "mute", sm ? plan.version + ": " + sm.selected + " selected, " + sm.skipped + " skipped on " + sm.endpoints + " endpoints" : "no plan yet"), table(["endpoint", "check", "", "why"], rows));
+    $("plan").replaceChildren(
+      el("div", "mute", sm ? plan.version + ": " + sm.selected + " selected, " + sm.skipped + " skipped on " + sm.endpoints + " endpoints" : "no plan yet"),
+      table(["endpoint", "check", "", "why"], rows),
+    );
   }
 
-  const sig = JSON.stringify(d.tickets || []);
-  if (sig !== lastTicketSig) { lastTicketSig = sig;
-  const tk = $("tickets");
-  if (!(d.tickets || []).length) { tk.replaceChildren(el("span", "mute", "no findings yet")); }
-  else tk.replaceChildren(...d.tickets.map(t => {
-    const dt = el("details"); const sm = el("summary");
-    dt.open = openTickets.has(t.id);
-    dt.addEventListener("toggle", () => { if (dt.open) openTickets.add(t.id); else openTickets.delete(t.id); });
-    sm.append(el("b", "", t.id + " "), el("span", "chip " + (sevCls[t.severity] || ""), t.severity), document.createTextNode(" "), el("span", "chip " + (statusCls[t.status] || ""), t.status), document.createTextNode(" " + t.title));
-    dt.appendChild(sm);
-    dt.appendChild(el("div", "", "Owner: " + t.owner.team + " (" + (t.owner.contact || "no contact") + "; " + (t.owner.source || "ownership rule") + ", confidence " + (t.owner.confidence || "n/a") + ")"));
-    const sc = t.scope || {}, rv = t.review || {};
-    dt.appendChild(el("div", "", "Confidence: " + (t.confidence || "n/a") + " | root cause: " + (t.root_cause_key || t.dedupe_key) + " | review: " + (rv.status || "n/a") + (rv.by ? " by " + rv.by + " (" + rv.reason + ")" : "")));
-    dt.appendChild(el("div", "", "Affected: tenants " + ((sc.tenants || []).join(", ") || "-") + "; roles " + ((sc.roles || []).join(", ") || "-") + "; first seen " + (t.first_seen_version || t.opened_on_version) + ", last seen " + (t.last_seen_version || "")));
-    if ((t.also_affects || []).length) dt.appendChild(el("div", "", "Also affects: " + t.also_affects.map(x => x.method + " " + x.endpoint).join(", ")));
-    if (t.known) dt.appendChild(el("div", "warn", "Known before: " + t.known.note));
-    if (t.status === "Needs Review" || ["Ticketed", "Reopened", "Confirmed", "Fix Deployed"].includes(t.status)) {
-      const bar = el("div", "");
-      const act = (label, path, ask) => { const b = el("button", "", label); b.onclick = () => { const reason = prompt(ask); if (reason && reason.trim()) post("/api/findings/" + encodeURIComponent(t.id) + "/" + path, { reason }); }; return b; };
-      if (t.status === "Needs Review") bar.append(act("Confirm finding", "confirm", "Why is this a real finding?"), act("Reject (false positive)", "reject", "Why is it not a real finding? (counts against precision)"));
-      bar.append(act("Accept risk", "accept-risk", "Why is this risk accepted, and until when?"));
-      dt.appendChild(bar);
-    }
-    dt.appendChild(el("div", "", "Impact: " + t.impact));
-    dt.appendChild(el("div", "", "Suggested fix: " + t.suggested_fix));
-    dt.appendChild(el("div", "mute", "Reproduced " + t.reproduced + "x; deploy to proof " + t.seconds_deploy_to_proof + " s"));
-    const ex = (e) => el("pre", "", e.label + " as " + (e.actor || "anonymous") + "\n" + e.method + " " + e.path + " -> HTTP " + e.status + "\nrequest: " + JSON.stringify(e.request_body) + "\nresponse: " + e.response);
-    dt.appendChild(el("div", "mute", "Normal flow (control)")); t.evidence.control.forEach(e => dt.appendChild(ex(e)));
-    dt.appendChild(el("div", "mute", "Violation")); t.evidence.proof.forEach(e => dt.appendChild(ex(e)));
-    dt.appendChild(el("div", "mute", "Reproduce" + (t.repro_sh ? " (full state rebuild: out/tickets/" + t.repro_sh + ")" : ""))); dt.appendChild(el("pre", "", t.curl));
-    dt.appendChild(el("div", "mute", "History")); dt.appendChild(el("pre", "", t.history.map(x => new Date(x.ts * 1000).toLocaleTimeString() + "  " + (x.version || "") + "  " + x.event + ": " + x.detail).join("\n")));
-    return dt; })); }
+  const kg = d.knowledge_summary || {}, kgSig = JSON.stringify(kg);
+  if (kgSig !== lastKgSig) {
+    lastKgSig = kgSig;
+    const eps = kg.endpoints || [];
+    $("kg").replaceChildren(
+      el("div", "mute", (kg.node_count ?? 0) + " nodes, " + (kg.edge_count ?? 0) + " edges"),
+      table(["endpoint", "roles", "workflows", "introduced in"], eps.map(e => {
+        const r = el("tr");
+        td(r, e.endpoint); td(r, (e.roles || []).join(", ")); td(r, (e.workflows || []).join(", ")); td(r, e.introduced_in || "");
+        return r;
+      })),
+    );
+  }
 
-  $("inventory").replaceChildren(table(["endpoint", "label", "30d", "90d"], (run.inventory || []).map(i => { const r = el("tr"); td(r, i.endpoint); td(r, i.label, i.label === "active" ? "ok" : "warn"); td(r, i.hits_30d); td(r, i.hits_90d); return r; })));
-  $("audit").replaceChildren(table(["#", "event", "detail"], (d.audit_tail || []).slice().reverse().map(a => { const r = el("tr"); td(r, a.seq); td(r, a.event); td(r, a.summary); return r; })));
+  // 3. Inventory
+  renderInventory(d.inventory_detail || run.inventory || [], d.inventory_hosts || []);
+
+  // 4. Findings
+  renderTickets(tickets);
+
+  // 5. Safety
+  const rateTxt = d.current_rate_rps != null ? " | current rate: " + d.current_rate_rps + " rps" : "";
+  $("safety").replaceChildren(
+    el("div", safety.audit_chain_ok === false ? "bad" : "ok", "audit chain: " + (safety.audit_chain_ok === false ? "BROKEN" : "valid") + " (" + (safety.audit_entries ?? 0) + " entries)"),
+    el("div", safety.kill_switch ? "bad" : "mute", "kill switch: " + (safety.kill_switch ? "ENGAGED" : "clear") + rateTxt),
+    el("div", "mute", "refused: " + (safety.refused ?? 0) + " | single approvals used: " + (safety.approvals_used ?? 0) + " | requests covered by plan approvals: " + (safety.plan_approvals_used ?? 0)),
+    el("div", (run.flagged_hosts || []).length ? "bad" : "mute", "new hosts flagged, not in scope, not tested: " + ((run.flagged_hosts || []).join(", ") || "none")),
+  );
+  const safEvents = d.safety_events || [];
+  const isCore = (a) => ["refused", "rate_change", "backoff", "backoff_wait", "killswitch", "policy_refused", "recovered_torn_line"].includes(a.event)
+    || (a.event === "human_decision" && ["kill_engage", "kill_release"].includes((a.data || {}).action));
+  // Show critical safety events (refused, rate_change, kill_engage/release) first, then routine approvals/decisions.
+  const orderedSafety = [
+    ...safEvents.filter(isCore).slice().reverse(),
+    ...safEvents.filter(a => !isCore(a)).slice().reverse(),
+  ];
+  const safDetail = (a) => {
+    const x = a.data || {};
+    if (a.event === "rate_change") return (x.from ?? "?") + " -> " + (x.to ?? "?") + " rps" + (x.reason ? " (" + x.reason + ")" : "");
+    if (a.event === "human_decision") return (x.action || "") + (x.by ? " by " + x.by : "") + (x.reason ? " (" + x.reason + ")" : "");
+    return a.summary || "";
+  };
+  $("safety-events").replaceChildren(orderedSafety.length
+    ? table(["#", "event", "detail"], orderedSafety.map(a => {
+        const r = el("tr");
+        td(r, a.seq);
+        td(r, a.event, isCore(a) ? "warn" : "");
+        td(r, safDetail(a));
+        return r;
+      }))
+    : el("span", "mute", "no safety events recorded"));
+
+  // 6. Retest
+  const retestRows = tickets.filter(t => ["Fix Deployed", "Retesting", "Resolved", "Reopened", "Inconclusive"].includes(t.status));
+  $("retest-tickets").replaceChildren(retestRows.length
+    ? table(["ticket", "status", "endpoint", "opened", "last seen"], retestRows.map(t => {
+        const r = el("tr");
+        td(r, t.id); td(r, t.status, statusCls[t.status] || ""); td(r, t.method + " " + t.endpoint);
+        td(r, t.opened_on_version || ""); td(r, t.last_seen_version || "");
+        return r;
+      }))
+    : el("span", "mute", "no retests recorded yet"));
+
+  // 7. Evidence, audit & bench
+  const auditMerged = olderAudit.length ? (() => {
+    const m = new Map();
+    [...olderAudit, ...(d.audit_tail || [])].forEach(x => m.set(x.seq, x));
+    return Array.from(m.values()).sort((a, b) => a.seq - b.seq);
+  })() : (d.audit_tail || []);
+  renderAudit(auditMerged, Boolean(d.audit_torn_line));
+
+  const misses = score.misses || [];
+  $("bench").replaceChildren(
+    el("div", "", score.total != null ? "Recall: " + score.found + " / " + score.total + " | Precision: " + (score.precision != null ? Math.round(score.precision * 100) + "%" : "n/a") : "No ground-truth score in score.json yet"),
+    misses.length
+      ? table(["id", "class", "title", "reason"], misses.map(m => { const r = el("tr"); td(r, m.id); td(r, m.class); td(r, m.title); td(r, m.reason); return r; }))
+      : el("span", "mute", score.ground_truth ? "0 misses" : "Run make bench to populate recall and misses."),
+  );
 }
-async function refresh() { try { render(await (await fetch("/api/state")).json()); } catch (e) { $("state").textContent = "UI cannot reach the server"; } }
-refresh(); setInterval(refresh, 1000);
+
+async function refresh(force = false) {
+  if (inFlight) return;
+  inFlight = true;
+  try {
+    const headers = (!force && lastEtag) ? { "If-None-Match": lastEtag } : {};
+    const resp = await fetch("/api/state", { headers });
+    if (resp.status === 304) { clearError(); return; }
+    if (!resp.ok) { showError("server error", "HTTP " + resp.status); return; }
+    const data = await resp.json();
+    const etag = resp.headers.get("ETag");
+    clearError();
+    try {
+      render(data);
+      // Only cache ETag after a successful render so a transient render error retries next poll.
+      if (etag) lastEtag = etag;
+    } catch (renderErr) {
+      showError("render error", renderErr.message || String(renderErr));
+    }
+  } catch (netErr) {
+    $("state").textContent = "server unreachable";
+    showError("server unreachable", netErr.message || String(netErr));
+  } finally {
+    inFlight = false;
+  }
+}
+
+refresh();
+setInterval(refresh, 1000);
 </script>
 </body>
 </html>

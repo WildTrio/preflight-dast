@@ -6,6 +6,7 @@ Lives outside ``preflight/`` on purpose: the agent never sees the ground truth. 
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -17,8 +18,17 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-SEEDS = ROOT / "seeds" / "seeds.yaml"
+PRIVATE_SEEDS = ROOT / "seeds" / "seeds.yaml"
+PUBLIC_GROUND_TRUTH = ROOT / "bench" / "ground_truth.yaml"
+SEEDS = PRIVATE_SEEDS if PRIVATE_SEEDS.exists() else PUBLIC_GROUND_TRUTH
 SCENARIOS = ROOT / "bench" / "scenarios.yaml"  # public: scenarios planted in target code after the 28
+
+
+def _sha256_file(path: Path) -> str | None:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
 
 
 def _load(path: Path, default: Any) -> Any:
@@ -100,19 +110,51 @@ def score(out_dir: Path = ROOT / "out", seeds_path: Path = SEEDS,
         c[0] += 1 if s["id"] in found_ids else 0
     sb = state.get("scoreboard", {})
     metrics = _load(out_dir / "metrics.json", None)
+    checks_map = state.get("checks", {})
+    confirmed_findings = len(tickets)
+    inconclusive_checks = sum(1 for v in checks_map.values() if v.get("status") == "inconclusive")
+    keys = [str(t.get("root_cause_key") or t.get("dedupe_key") or t.get("id")) for t in tickets]
+    dup_tickets = len(keys) - len(set(keys))
+    dup_rate = round(dup_tickets / len(tickets), 4) if tickets else 0.0
+    tp = len(found_ids)
+    fn = len(misses)
+    fp = len(false_pos)
+    precision = (1 - fp / len(tickets)) if tickets and have_truth else None
+    recall_val = (tp / len(seeds)) if seeds and have_truth else None
+    f1 = (round(2 * precision * recall_val / (precision + recall_val), 4)
+          if precision is not None and recall_val is not None and (precision + recall_val) > 0 else None)
+    req_sent = (state.get("safety") or {}).get("requests_sent")
+    req_per_finding = round(req_sent / confirmed_findings, 2) if confirmed_findings and req_sent is not None else None
+    resolved_cnt = sb.get("resolved", 0)
+    findings_cnt = sb.get("findings", 0)
+    retest_acc = round(resolved_cnt / findings_cnt, 4) if findings_cnt else None
     result = {
+        "commit": _commit(),
+        "dirty": _is_dirty(),
+        "config_hash": _sha256_file(ROOT / "demo" / "config.yaml"),
+        "ground_truth_file": str(seeds_path.relative_to(ROOT)) if seeds_path.is_relative_to(ROOT) else str(seeds_path),
+        "ground_truth_hash": _sha256_file(seeds_path) if have_truth else None,
+        "scenarios_hash": _sha256_file(scenarios_path),
         "ground_truth": have_truth, "total": len(seeds) if have_truth else None,
-        "found": len(found_ids), "found_ids": found_ids, "misses": misses, "matched": matched,
+        "found": tp, "found_ids": found_ids, "misses": misses, "matched": matched,
+        "tp": tp if have_truth else None, "fp": fp if have_truth else None, "fn": fn if have_truth else None,
+        "recall": round(recall_val, 4) if recall_val is not None else None,
+        "f1": f1,
+        "duplicate_ticket_rate": dup_rate,
+        "confirmed_findings": confirmed_findings,
+        "inconclusive_checks": inconclusive_checks,
+        "requests_per_confirmed_finding": req_per_finding,
+        "retest_closure_accuracy": retest_acc,
         "by_class": {k: f"{v[0]}/{v[1]}" for k, v in by_class.items()},
         "scenarios": {"total": len(scenarios), "found_ids": scenarios_found},
         "findings": len(tickets), "unmatched_findings": unmatched, "rejected_in_review": rejected,
-        "precision": (1 - len(false_pos) / len(tickets)) if tickets and have_truth else None,
+        "precision": precision,
         "review_precision": (1 - len(rejected) / len(reviewed)) if reviewed else None,
         "false_positives_clean_build": (metrics or {}).get("false_positives_clean_build"),
         "deploy_to_first_proof_s": sb.get("deploy_to_first_proof_s"),
-        "tickets_resolved": f"{sb.get('resolved', 0)}/{sb.get('findings', 0)}",
+        "tickets_resolved": f"{resolved_cnt}/{findings_cnt}",
         "checks": {k: {"vulnerable_build": v["status"], "after_fix": v.get("after_fix")}
-                   for k, v in state.get("checks", {}).items()},
+                   for k, v in checks_map.items()},
         "safety": state.get("safety", {}), "llm": state.get("llm", {}),
         "metrics": metrics,
     }
@@ -126,6 +168,15 @@ def _commit() -> str:
                               text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
+
+
+def _is_dirty() -> bool | None:
+    try:
+        out = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True,
+                             text=True, check=True).stdout
+        return bool(out.strip())
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def _fmt(v: Any, unit: str = "") -> str:
@@ -242,7 +293,12 @@ listed here rather than silently skipped:
 if __name__ == "__main__":
     res = score()
     if not res["ground_truth"]:
-        print("seeds/seeds.yaml not found: the ground truth is private, so no report was written.")
+        print("ground truth not found: no report was written.")
         raise SystemExit(0)
     write_report(res)
-    print(f"recall {res['found']}/{res['total']}; findings {res['findings']}; report written", file=sys.stdout)
+    results_dir = ROOT / "bench" / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    stamp = f"{res.get('commit', 'unknown')}{'-dirty' if res.get('dirty') else ''}"
+    (results_dir / f"{stamp}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print(f"recall {res['found']}/{res['total']}; precision {res['precision']}; "
+          f"f1 {res['f1']}; findings {res['findings']}; report written", file=sys.stdout)

@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "commit": "5ca851e",
- "date": "2026-12-21 22:09",
+ "commit": "11af38a",
+ "date": "2026-12-22 14:54",
  "runs": 3,
  "passed": 3,
  "metrics": {
@@ -13,73 +13,73 @@
    "n": 3
   },
   "audit_entries": {
-   "median": 3488.0,
-   "p95": 3500.0,
-   "min": 3481.0,
-   "max": 3500.0,
+   "median": 3518.0,
+   "p95": 3524.0,
+   "min": 3511.0,
+   "max": 3524.0,
    "n": 3
   },
   "deploy0.changed_endpoint_finding_s": {
-   "median": 4.36,
-   "p95": 4.46,
-   "min": 4.27,
-   "max": 4.46,
+   "median": 4.0,
+   "p95": 4.0,
+   "min": 3.98,
+   "max": 4.0,
    "n": 3
   },
   "deploy0.checks_done_s": {
-   "median": 74.15,
-   "p95": 74.19,
-   "min": 73.99,
-   "max": 74.19,
+   "median": 34.61,
+   "p95": 34.62,
+   "min": 34.59,
+   "max": 34.62,
    "n": 3
   },
   "deploy0.cycle_done_s": {
-   "median": 99.18,
-   "p95": 99.26,
-   "min": 99.04,
-   "max": 99.26,
+   "median": 42.94,
+   "p95": 42.94,
+   "min": 42.93,
+   "max": 42.94,
    "n": 3
   },
   "deploy0.detect_s": {
-   "median": 0.14,
-   "p95": 0.19,
-   "min": 0.11,
-   "max": 0.19,
+   "median": 0.1,
+   "p95": 0.11,
+   "min": 0.09,
+   "max": 0.11,
    "n": 3
   },
   "deploy0.event_to_checks_selected_s": {
-   "median": 2.67,
-   "p95": 2.72,
-   "min": 2.63,
-   "max": 2.72,
+   "median": 2.37,
+   "p95": 2.37,
+   "min": 2.36,
+   "max": 2.37,
    "n": 3
   },
   "deploy0.event_to_finding_s": {
-   "median": 4.21,
-   "p95": 4.27,
-   "min": 4.16,
-   "max": 4.27,
+   "median": 3.89,
+   "p95": 3.9,
+   "min": 3.89,
+   "max": 3.9,
    "n": 3
   },
   "deploy0.event_to_first_check_s": {
-   "median": 2.67,
-   "p95": 2.72,
-   "min": 2.63,
-   "max": 2.72,
+   "median": 2.37,
+   "p95": 2.38,
+   "min": 2.37,
+   "max": 2.38,
    "n": 3
   },
   "deploy0.event_to_inventory_s": {
-   "median": 0.41,
-   "p95": 0.47,
-   "min": 0.4,
-   "max": 0.47,
+   "median": 0.25,
+   "p95": 0.25,
+   "min": 0.25,
+   "max": 0.25,
    "n": 3
   },
   "deploy0.first_finding_s": {
-   "median": 4.36,
-   "p95": 4.46,
-   "min": 4.27,
-   "max": 4.46,
+   "median": 4.0,
+   "p95": 4.0,
+   "min": 3.98,
+   "max": 4.0,
    "n": 3
   },
   "deploy0.queue_delay_s": {
@@ -90,45 +90,45 @@
    "n": 3
   },
   "deploy1.checks_done_s": {
-   "median": 45.14,
-   "p95": 45.16,
-   "min": 45.05,
-   "max": 45.16,
+   "median": 13.69,
+   "p95": 14.74,
+   "min": 13.63,
+   "max": 14.74,
    "n": 3
   },
   "deploy1.cycle_done_s": {
-   "median": 45.22,
-   "p95": 45.25,
-   "min": 45.11,
-   "max": 45.25,
+   "median": 13.73,
+   "p95": 14.78,
+   "min": 13.68,
+   "max": 14.78,
    "n": 3
   },
   "deploy1.detect_s": {
-   "median": 0.47,
-   "p95": 0.5,
-   "min": 0.41,
-   "max": 0.5,
+   "median": 0.08,
+   "p95": 1.12,
+   "min": 0.07,
+   "max": 1.12,
    "n": 3
   },
   "deploy1.event_to_checks_selected_s": {
-   "median": 0.49,
-   "p95": 0.68,
-   "min": 0.45,
-   "max": 0.68,
+   "median": 0.3,
+   "p95": 0.31,
+   "min": 0.28,
+   "max": 0.31,
    "n": 3
   },
   "deploy1.event_to_first_check_s": {
-   "median": 29.46,
-   "p95": 29.58,
-   "min": 29.35,
-   "max": 29.58,
+   "median": 9.02,
+   "p95": 9.03,
+   "min": 8.97,
+   "max": 9.03,
    "n": 3
   },
   "deploy1.event_to_inventory_s": {
-   "median": 0.45,
-   "p95": 0.64,
-   "min": 0.42,
-   "max": 0.64,
+   "median": 0.26,
+   "p95": 0.28,
+   "min": 0.25,
+   "max": 0.28,
    "n": 3
   },
   "deploy1.queue_delay_s": {
@@ -139,66 +139,66 @@
    "n": 3
   },
   "deploy2.changed_endpoint_finding_s": {
-   "median": 6.08,
-   "p95": 6.18,
-   "min": 5.64,
-   "max": 6.18,
+   "median": 3.87,
+   "p95": 3.92,
+   "min": 3.76,
+   "max": 3.92,
    "n": 3
   },
   "deploy2.checks_done_s": {
-   "median": 51.81,
-   "p95": 51.91,
-   "min": 51.35,
-   "max": 51.91,
+   "median": 17.61,
+   "p95": 17.65,
+   "min": 17.5,
+   "max": 17.65,
    "n": 3
   },
   "deploy2.cycle_done_s": {
-   "median": 51.91,
-   "p95": 52.05,
-   "min": 51.41,
-   "max": 52.05,
+   "median": 17.66,
+   "p95": 17.69,
+   "min": 17.54,
+   "max": 17.69,
    "n": 3
   },
   "deploy2.detect_s": {
-   "median": 1.76,
-   "p95": 1.85,
-   "min": 0.87,
-   "max": 1.85,
+   "median": 1.0,
+   "p95": 1.09,
+   "min": 0.96,
+   "max": 1.09,
    "n": 3
   },
   "deploy2.event_to_checks_selected_s": {
-   "median": 2.98,
-   "p95": 3.41,
-   "min": 2.96,
-   "max": 3.41,
+   "median": 2.38,
+   "p95": 2.48,
+   "min": 2.36,
+   "max": 2.48,
    "n": 3
   },
   "deploy2.event_to_finding_s": {
-   "median": 4.33,
-   "p95": 4.76,
-   "min": 4.32,
-   "max": 4.76,
+   "median": 2.81,
+   "p95": 2.92,
+   "min": 2.78,
+   "max": 2.92,
    "n": 3
   },
   "deploy2.event_to_first_check_s": {
-   "median": 2.98,
-   "p95": 3.42,
-   "min": 2.97,
-   "max": 3.42,
+   "median": 2.39,
+   "p95": 2.49,
+   "min": 2.36,
+   "max": 2.49,
    "n": 3
   },
   "deploy2.event_to_inventory_s": {
-   "median": 0.72,
-   "p95": 1.14,
-   "min": 0.7,
-   "max": 1.14,
+   "median": 0.27,
+   "p95": 0.29,
+   "min": 0.27,
+   "max": 0.29,
    "n": 3
   },
   "deploy2.first_finding_s": {
-   "median": 6.08,
-   "p95": 6.18,
-   "min": 5.64,
-   "max": 6.18,
+   "median": 3.87,
+   "p95": 3.92,
+   "min": 3.76,
+   "max": 3.92,
    "n": 3
   },
   "deploy2.queue_delay_s": {
@@ -209,59 +209,59 @@
    "n": 3
   },
   "deploy3.checks_done_s": {
-   "median": 52.31,
-   "p95": 52.64,
-   "min": 50.0,
-   "max": 52.64,
+   "median": 17.16,
+   "p95": 17.17,
+   "min": 15.69,
+   "max": 17.17,
    "n": 3
   },
   "deploy3.cycle_done_s": {
-   "median": 52.38,
-   "p95": 52.71,
-   "min": 50.13,
-   "max": 52.71,
+   "median": 17.2,
+   "p95": 17.22,
+   "min": 15.73,
+   "max": 17.22,
    "n": 3
   },
   "deploy3.detect_s": {
-   "median": 1.82,
-   "p95": 1.82,
-   "min": 0.97,
-   "max": 1.82,
+   "median": 0.99,
+   "p95": 1.09,
+   "min": 0.95,
+   "max": 1.09,
    "n": 3
   },
   "deploy3.event_to_checks_selected_s": {
-   "median": 0.74,
-   "p95": 1.18,
-   "min": 0.5,
-   "max": 1.18,
+   "median": 0.29,
+   "p95": 0.3,
+   "min": 0.29,
+   "max": 0.3,
    "n": 3
   },
   "deploy3.event_to_finding_s": {
-   "median": 6.62,
-   "p95": 6.96,
-   "min": 5.16,
-   "max": 6.96,
+   "median": 3.1,
+   "p95": 3.12,
+   "min": 1.5,
+   "max": 3.12,
    "n": 3
   },
   "deploy3.event_to_first_check_s": {
-   "median": 3.69,
-   "p95": 4.02,
-   "min": 2.2,
-   "max": 4.02,
+   "median": 2.12,
+   "p95": 2.12,
+   "min": 0.5,
+   "max": 2.12,
    "n": 3
   },
   "deploy3.event_to_inventory_s": {
-   "median": 0.7,
-   "p95": 1.11,
-   "min": 0.46,
-   "max": 1.11,
+   "median": 0.26,
+   "p95": 0.26,
+   "min": 0.25,
+   "max": 0.26,
    "n": 3
   },
   "deploy3.first_finding_s": {
-   "median": 8.45,
-   "p95": 8.77,
-   "min": 6.13,
-   "max": 8.77,
+   "median": 4.07,
+   "p95": 4.1,
+   "min": 2.59,
+   "max": 4.1,
    "n": 3
   },
   "deploy3.queue_delay_s": {
@@ -272,17 +272,17 @@
    "n": 3
   },
   "deploy_to_first_finding_s": {
-   "median": 4.36,
-   "p95": 4.46,
-   "min": 4.27,
-   "max": 4.46,
+   "median": 4.0,
+   "p95": 4.0,
+   "min": 3.98,
+   "max": 4.0,
    "n": 3
   },
   "detect_to_first_finding_s": {
-   "median": 4.2,
-   "p95": 4.3,
-   "min": 4.2,
-   "max": 4.3,
+   "median": 3.9,
+   "p95": 3.9,
+   "min": 3.9,
+   "max": 3.9,
    "n": 3
   },
   "false_positives_clean_build": {
@@ -300,10 +300,10 @@
    "n": 3
   },
   "max_rss_mb": {
-   "median": 92.0,
-   "p95": 92.6,
-   "min": 92.0,
-   "max": 92.6,
+   "median": 93.9,
+   "p95": 93.9,
+   "min": 93.9,
+   "max": 93.9,
    "n": 3
   },
   "out_of_scope_sent": {
@@ -314,73 +314,73 @@
    "n": 3
   },
   "phase.AWAITING_CONFIRM": {
-   "median": 4.44,
-   "p95": 4.45,
-   "min": 4.44,
-   "max": 4.45,
+   "median": 4.16,
+   "p95": 4.24,
+   "min": 4.13,
+   "max": 4.24,
    "n": 3
   },
   "phase.CHECKING": {
-   "median": 72.27,
-   "p95": 72.62,
-   "min": 72.21,
-   "max": 72.62,
+   "median": 31.96,
+   "p95": 31.96,
+   "min": 31.95,
+   "max": 31.96,
    "n": 3
   },
   "phase.DETECTING": {
    "median": 0.09,
-   "p95": 0.12,
-   "min": 0.07,
-   "max": 0.12,
+   "p95": 0.1,
+   "min": 0.08,
+   "max": 0.1,
    "n": 3
   },
   "phase.MAPPING": {
-   "median": 28.12,
-   "p95": 28.56,
-   "min": 27.18,
-   "max": 28.56,
+   "median": 9.6,
+   "p95": 9.61,
+   "min": 9.35,
+   "max": 9.61,
    "n": 3
   },
   "phase.MONITORING": {
-   "median": 6.9,
-   "p95": 7.64,
-   "min": 6.75,
-   "max": 7.64,
+   "median": 5.58,
+   "p95": 6.65,
+   "min": 5.5,
+   "max": 6.65,
    "n": 3
   },
   "phase.PAUSED_SAFETY": {
    "median": 1.22,
    "p95": 1.23,
-   "min": 1.02,
+   "min": 1.22,
    "max": 1.23,
    "n": 3
   },
   "phase.PLANNING": {
    "median": 0.09,
-   "p95": 0.13,
-   "min": 0.08,
-   "max": 0.13,
+   "p95": 0.1,
+   "min": 0.07,
+   "max": 0.1,
    "n": 3
   },
   "phase.PROPOSING": {
-   "median": 0.11,
-   "p95": 0.15,
-   "min": 0.08,
-   "max": 0.15,
+   "median": 0.1,
+   "p95": 0.1,
+   "min": 0.07,
+   "max": 0.1,
    "n": 3
   },
   "phase.REPORTING": {
-   "median": 45.4,
-   "p95": 45.52,
-   "min": 45.01,
-   "max": 45.52,
+   "median": 14.03,
+   "p95": 14.04,
+   "min": 14.03,
+   "max": 14.04,
    "n": 3
   },
   "phase.RETESTING": {
-   "median": 93.09,
-   "p95": 93.49,
-   "min": 92.65,
-   "max": 93.49,
+   "median": 28.06,
+   "p95": 28.08,
+   "min": 28.0,
+   "max": 28.08,
    "n": 3
   },
   "refused": {
@@ -398,10 +398,10 @@
    "n": 3
   },
   "requests_sent": {
-   "median": 1496.0,
-   "p95": 1502.0,
-   "min": 1495.0,
-   "max": 1502.0,
+   "median": 1504.0,
+   "p95": 1507.0,
+   "min": 1503.0,
+   "max": 1507.0,
    "n": 3
   },
   "resolved": {
@@ -412,10 +412,10 @@
    "n": 3
   },
   "wall_s": {
-   "median": 251.5,
-   "p95": 252.6,
-   "min": 251.1,
-   "max": 252.6,
+   "median": 94.9,
+   "p95": 96.0,
+   "min": 94.5,
+   "max": 96.0,
    "n": 3
   }
  }
