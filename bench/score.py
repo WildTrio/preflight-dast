@@ -130,6 +130,7 @@ def score(out_dir: Path = ROOT / "out", seeds_path: Path = SEEDS,
     retest_acc = round(resolved_cnt / findings_cnt, 4) if findings_cnt else None
     result = {
         "commit": _commit(),
+        "dirty": _is_dirty(),
         "config_hash": _sha256_file(ROOT / "demo" / "config.yaml"),
         "ground_truth_file": str(seeds_path.relative_to(ROOT)) if seeds_path.is_relative_to(ROOT) else str(seeds_path),
         "ground_truth_hash": _sha256_file(seeds_path) if have_truth else None,
@@ -167,6 +168,15 @@ def _commit() -> str:
                               text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
+
+
+def _is_dirty() -> bool | None:
+    try:
+        out = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True,
+                             text=True, check=True).stdout
+        return bool(out.strip())
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def _fmt(v: Any, unit: str = "") -> str:
@@ -288,7 +298,7 @@ if __name__ == "__main__":
     write_report(res)
     results_dir = ROOT / "bench" / "results"
     results_dir.mkdir(parents=True, exist_ok=True)
-    stamp = res.get("commit", "unknown")
+    stamp = f"{res.get('commit', 'unknown')}{'-dirty' if res.get('dirty') else ''}"
     (results_dir / f"{stamp}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(f"recall {res['found']}/{res['total']}; precision {res['precision']}; "
           f"f1 {res['f1']}; findings {res['findings']}; report written", file=sys.stdout)
