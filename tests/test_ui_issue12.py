@@ -110,15 +110,89 @@ def test_events_and_audit_pagination(ui):
     )
     st = client.get("/api/state").json()
     assert len(st["run"]["events"]) == 60 and st["run"]["has_older_events"] is True
-    ev_page = client.get("/api/events?offset=0&limit=30").json()
-    assert ev_page["total"] == 75 and len(ev_page["events"]) == 30
-    assert ev_page["events"][0]["msg"] == "cur-64"
+    ev_page = client.get("/api/events?limit=30").json()
+    assert ev_page["count"] == 30 and ev_page["events"][0]["msg"] == "cur-64"
+    ev_page2 = client.get(f"/api/events?limit=30&before_bytes={ev_page['next_before']}").json()
+    assert ev_page2["count"] == 10 and ev_page2["events"][0]["msg"] == "arch-9"
+    assert ev_page2["events"][-1]["msg"] == "arch-0" and ev_page2["next_before"] is None
 
     _write_audit(out / "audit.jsonl", 80)
     page1 = client.get("/api/audit?limit=20").json()
     assert page1["count"] == 20 and page1["entries"][-1]["seq"] == 79
-    page2 = client.get(f"/api/audit?limit=20&before_seq={page1['oldest_seq']}").json()
+    page2 = client.get(f"/api/audit?limit=20&before_bytes={page1['next_before']}").json()
     assert page2["count"] == 20 and page2["entries"][-1]["seq"] == 59
+
+
+def test_audit_byte_paging_fast_on_100k_and_reaches_seq_0_on_150k(ui):
+    client, out = ui
+    _write_audit(out / "audit.jsonl", 100_000)
+    first = client.get("/api/audit?limit=50").json()
+    assert first["count"] == 50 and first["next_before"] is not None
+    samples = []
+    before = first["next_before"]
+    for _ in range(10):
+        t0 = time.perf_counter()
+        p = client.get(f"/api/audit?limit=50&before_bytes={before}").json()
+        samples.append((time.perf_counter() - t0) * 1000)
+        assert p["count"] == 50
+        before = p["next_before"]
+    samples.sort()
+    p95 = samples[max(0, -(-95 * len(samples) // 100) - 1)]
+    assert p95 < 50.0, f"older audit page p95 was {p95:.1f} ms (>= 50 ms)"
+
+    # Walk all pages of a 150k-line log down to seq 0 with zero gaps or duplicates.
+    _write_audit(out / "audit.jsonl", 150_000)
+    seen: list[int] = []
+    before = None
+    while True:
+        q = f"/api/audit?limit=500&before_bytes={before}" if before is not None else "/api/audit?limit=500"
+        pg = client.get(q).json()
+        seen.extend(row["seq"] for row in pg["entries"])
+        if pg["next_before"] is None:
+            break
+        before = pg["next_before"]
+    assert len(seen) == 150_000 and len(set(seen)) == 150_000 and min(seen) == 0 and max(seen) == 149_999
+
+
+def test_safety_events_scans_entire_audit_log_with_real_names(ui):
+    client, out = ui
+    rows = [
+        {"seq": 0, "ts": 1700000000.0, "event": "refused",
+         "data": {"method": "GET", "url": "http://203.0.113.10/x", "reason": "ScopeViolation"}},
+        {"seq": 1, "ts": 1700000001.0, "event": "rate_change",
+         "data": {"from": 6.0, "to": 7.0, "reason": "healthy window", "channel": "target"}},
+        {"seq": 2, "ts": 1700000002.0, "event": "human_decision",
+         "data": {"action": "kill_engage", "by": "Priya Shah", "reason": "test"}},
+    ]
+    for i in range(3, 35):
+        rows.append({"seq": i, "ts": 1700000000.0 + i, "event": "request",
+                     "data": {"method": "GET", "url": f"http://127.0.0.1:8000/x/{i}"}})
+    (out / "audit.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    st = client.get("/api/state").json()
+    ev_names = [e["event"] for e in st["safety_events"]]
+    assert ev_names == ["refused", "rate_change", "human_decision"]
+    assert st["current_rate_rps"] == 7.0
+    assert st["safety_events"][1]["data"]["reason"] == "healthy window"
+
+
+def test_events_archive_200k_lines_under_50ms(ui):
+    client, out = ui
+    lines = [json.dumps({"ts": 1700000000.0 + i, "state": "CHECKING", "msg": f"e-{i}"})
+             for i in range(200_000)]
+    (out / "events.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "state.json").write_text(json.dumps({"events": []}), encoding="utf-8")
+    # Warm up
+    first = client.get("/api/events?limit=200").json()
+    assert first["count"] == 200 and first["events"][0]["msg"] == "e-199999"
+    samples = []
+    for _ in range(10):
+        t0 = time.perf_counter()
+        p = client.get("/api/events?limit=200").json()
+        samples.append((time.perf_counter() - t0) * 1000)
+        assert p["count"] == 200
+    samples.sort()
+    p95 = samples[max(0, -(-95 * len(samples) // 100) - 1)]
+    assert p95 < 50.0, f"/api/events p95 on 200k archive was {p95:.1f} ms (>= 50 ms)"
 
 
 def test_deny_accepts_reason(ui):

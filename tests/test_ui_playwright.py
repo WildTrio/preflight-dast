@@ -130,3 +130,95 @@ def test_approve_20_times_during_live_refreshes_and_button_node_stays_stable(liv
         assert len(approved_ids) == 20
         assert page.locator("#err-banner").is_hidden()
         browser.close()
+
+
+def test_render_error_recovers_on_next_poll_without_caching_bad_etag(live_ui):
+    url, _ = live_ui
+    with sync_playwright.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch()
+        except Exception as exc:  # pragma: no cover
+            pytest.skip(f"chromium binary unavailable: {exc}")
+        page = browser.new_page()
+        calls = {"n": 0}
+
+        def handle_state(route):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                route.fulfill(
+                    status=200,
+                    headers={"Content-Type": "application/json", "ETag": '"bad-etag"'},
+                    body=json.dumps({"run": {"state": "CHECKING"}, "tickets": "not-a-list"}),
+                )
+            else:
+                route.continue_()
+
+        page.route("**/api/state", handle_state)
+        page.goto(url, wait_until="domcontentloaded")
+        page.wait_for_selector("#err-banner:not([hidden])", timeout=5000)
+        assert "render error" in page.locator("#err-banner").inner_text()
+        # Next poll must NOT send bad-etag and must recover and draw Overview tiles.
+        page.wait_for_timeout(2500)
+        assert page.locator("#err-banner").is_hidden()
+        assert page.locator("#tiles .tile").count() >= 1
+        browser.close()
+
+
+def test_action_failed_banner_persists_across_polls_until_dismissed(live_ui):
+    url, out = live_ui
+    queue = ApprovalQueue(out / "approvals.json")
+    rec = queue.request("refund", "POST", "http://127.0.0.1:8000/api/v1/bookings/BK-9/refunds",
+                        "fp-persist", "acme_agent", "persist test")
+    with sync_playwright.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch()
+        except Exception as exc:  # pragma: no cover
+            pytest.skip(f"chromium binary unavailable: {exc}")
+        page = browser.new_page()
+        page.goto(url, wait_until="networkidle")
+        # 1. Missing name -> action failed must persist past 3s of live polls.
+        page.fill("#who", "")
+        btn = page.locator("#human button.primary", has_text="Approve").first
+        btn.wait_for(state="visible", timeout=5000)
+        btn.click()
+        page.wait_for_timeout(3000)
+        assert page.locator("#action-err-banner").is_visible()
+        assert "Enter your name" in page.locator("#action-err-text").inner_text()
+        page.locator("#action-err-close").click()
+        assert page.locator("#action-err-banner").is_hidden()
+
+        # 2. Already decided by someone else (HTTP 400) -> action failed persists past 3s.
+        page.fill("#who", "Priya Shah")
+        queue.approve(rec["id"], "Other Person")
+        btn.click()
+        page.wait_for_timeout(3000)
+        assert page.locator("#action-err-banner").is_visible()
+        assert "action failed:" in page.locator("#action-err-text").inner_text()
+        browser.close()
+
+
+def test_http_500_shows_server_error_distinct_from_unreachable(live_ui):
+    url, _ = live_ui
+    with sync_playwright.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch()
+        except Exception as exc:  # pragma: no cover
+            pytest.skip(f"chromium binary unavailable: {exc}")
+        page = browser.new_page()
+        mode = {"v": "500"}
+
+        def handle_state(route):
+            if mode["v"] == "500":
+                route.fulfill(status=500, body="boom")
+            else:
+                route.abort("connectionrefused")
+
+        page.route("**/api/state", handle_state)
+        page.goto(url, wait_until="domcontentloaded")
+        page.wait_for_selector("#err-banner:not([hidden])", timeout=5000)
+        assert "server error: HTTP 500" in page.locator("#err-banner").inner_text()
+
+        mode["v"] = "abort"
+        page.wait_for_timeout(1500)
+        assert "server unreachable" in page.locator("#err-banner").inner_text()
+        browser.close()
