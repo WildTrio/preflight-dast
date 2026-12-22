@@ -147,3 +147,44 @@ listed here rather than silently skipped:
 - Severity amounts in tickets are assumptions for the synthetic app, not TBO figures.
 - Reserved actions (pay, cancel, refund) need a human approval each; `make demo` uses a scripted
   operator named `demo-operator` for that, shown on screen.
+
+## External comparison: OWASP ZAP baseline (local synthetic target)
+
+Measured outside the agent against `target.app:app` (`http://127.0.0.1:8000`, vulnerable mode) using
+`ghcr.io/zaproxy/zaproxy:stable` (`zap-baseline.py -t http://127.0.0.1:8000 -J report.json -I`).
+Raw summary: `bench/results/zap_comparison.json`.
+
+| Metric | Preflight (4 deploys) | OWASP ZAP baseline (unauthenticated) |
+|---|---|---|
+| Seeded bugs found (`S01`–`S28`) | **27 / 28** | 0 / 28 |
+| Found by both | 0 | 0 |
+| Preflight only | **27** (access control, business logic, auth/session, injection, SSRF, data exposure, zombie/shadow) | — |
+| ZAP only | — | **7** header/caching alerts (+2 Informational): CSP, X-Frame-Options, COEP, COOP, CORP, Permissions-Policy, X-Content-Type-Options |
+| False positives (fixed build) | **0** | n/a (baseline header scan only) |
+| Wall time | 96.2 s | 81.5 s |
+| HTTP requests hitting target | 1,509 | 6 |
+
+Fair caveat: this ran ZAP's unauthenticated baseline spider with no OpenAPI spec or login session, so
+ZAP only saw the SPA shell. It highlights the exact gap Preflight targets (authenticated business-logic,
+access-control, and cross-deploy verification), while ZAP catches missing HTTP security headers that
+Preflight does not currently check.
+
+## Blind probe: VAmPI (`erev0s/vampi:latest`)
+
+Run strictly against local Docker (`docker run --rm -p 127.0.0.1:8000:5000 erev0s/vampi:latest`) with
+**no VAmPI routes hardcoded in `preflight/`**. Raw summary: `bench/results/vampi_blind.json`.
+
+| Check | Result |
+|---|---|
+| `Gateway GET /` | HTTP `200` (271 bytes) |
+| `Gateway GET /openapi.json` | HTTP `200` (framework serves OpenAPI spec) |
+| `watcher.poll()` | `Inconclusive: version endpoint returned HTTP 404` (VAmPI has no `/_version` or `/static/app.js`) |
+| `introspect.introspect()` | Worked out of the box (3 requests: soft-404 baseline `404`, `Allow: GET, HEAD, OPTIONS`, fields `help`, `message`, `vulnerable`) |
+| Requests sent / out-of-scope | `6` / **`0`** |
+| Audit chain valid | **`True`** (13 entries) |
+| Elapsed time | `0.05 s` |
+
+Honest result: Preflight's safety gateway, audit chain, and read-only introspection work out of the box
+against an unseen third-party API. Full autonomous vulnerability testing of VAmPI does not run yet
+because the deploy watcher expects `/_version` and a JS bundle, and checks need an OpenAPI/HAR/account
+adapter plus a live LLM proposer.

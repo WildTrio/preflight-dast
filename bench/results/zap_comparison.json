@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "target": "target.app:app (http://127.0.0.1:8000, vulnerable mode)",
+  "scanner": "ghcr.io/zaproxy/zaproxy:stable (zap-baseline.py -t http://127.0.0.1:8000 -J report.json -I)",
+  "elapsed_s": 81.5,
+  "requests_sent": 6,
+  "seeded_bugs_found": 0,
+  "seeded_bugs_total": 28,
+  "unique_alerts": 9,
+  "alerts": [
+    {
+      "risk": "Medium (High)",
+      "name": "Content Security Policy (CSP) Header Not Set",
+      "instances": 1,
+      "pluginid": "10038",
+      "cweid": "693"
+    },
+    {
+      "risk": "Medium (Medium)",
+      "name": "Missing Anti-clickjacking Header",
+      "instances": 1,
+      "pluginid": "10020",
+      "cweid": "1021"
+    },
+    {
+      "risk": "Low (Medium)",
+      "name": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+      "instances": 1,
+      "pluginid": "90004",
+      "cweid": "693"
+    },
+    {
+      "risk": "Low (Medium)",
+      "name": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+      "instances": 1,
+      "pluginid": "90004",
+      "cweid": "693"
+    },
+    {
+      "risk": "Low (Medium)",
+      "name": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+      "instances": 2,
+      "pluginid": "90004",
+      "cweid": "693"
+    },
+    {
+      "risk": "Low (Medium)",
+      "name": "Permissions Policy Header Not Set",
+      "instances": 2,
+      "pluginid": "10063",
+      "cweid": "693"
+    },
+    {
+      "risk": "Low (Medium)",
+      "name": "X-Content-Type-Options Header Missing",
+      "instances": 2,
+      "pluginid": "10021",
+      "cweid": "693"
+    },
+    {
+      "risk": "Informational (Medium)",
+      "name": "Modern Web Application",
+      "instances": 1,
+      "pluginid": "10109",
+      "cweid": "-1"
+    },
+    {
+      "risk": "Informational (Medium)",
+      "name": "Storable and Cacheable Content",
+      "instances": 4,
+      "pluginid": "10049",
+      "cweid": "524"
+    }
+  ],
+  "comparison": {
+    "found_by_both": 0,
+    "preflight_only": 27,
+    "zap_only": 7,
+    "zap_only_note": "HTTP response header/caching alerts (CSP, X-Frame-Options, COEP, COOP, CORP, Permissions-Policy, X-Content-Type-Options); plus 2 Informational",
+    "preflight_wall_s": 96.2,
+    "preflight_requests_sent": 1509,
+    "preflight_false_positives_fixed_build": 0,
+    "zap_wall_s": 81.5,
+    "zap_requests_sent": 6
+  }
+}
