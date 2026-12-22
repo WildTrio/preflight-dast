@@ -256,3 +256,10 @@ def test_knowledge_summary_uses_edge_kind_and_first_seen(ui):
         "present": True,
         "introduced_in": "v1.0.0",
     }]
+
+
+def test_index_disables_browser_caching(ui):
+    client, _ = ui
+    r = client.get("/")
+    assert r.status_code == 200
+    assert r.headers.get("cache-control") == "no-store"

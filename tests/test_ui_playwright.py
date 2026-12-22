@@ -20,7 +20,7 @@ sync_playwright = pytest.importorskip(
     reason="playwright is an optional dev dependency (install playwright + chromium to run browser tests)",
 )
 
-from preflight.safety.approval import ApprovalQueue  # noqa: E402
+from preflight.safety.approval import ApprovalQueue, PlanApprovals  # noqa: E402
 from preflight.ui.server import app  # noqa: E402
 
 
@@ -221,4 +221,94 @@ def test_http_500_shows_server_error_distinct_from_unreachable(live_ui):
         mode["v"] = "abort"
         page.wait_for_timeout(1500)
         assert "server unreachable" in page.locator("#err-banner").inner_text()
+        browser.close()
+
+
+def test_human_queue_reserves_fixed_height_with_zero_layout_shift(live_ui):
+    url, out = live_ui
+    queue = ApprovalQueue(out / "approvals.json")
+    plans = PlanApprovals(out / "plan_approvals.json")
+
+    with sync_playwright.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch()
+        except Exception as exc:  # pragma: no cover
+            pytest.skip(f"chromium binary unavailable: {exc}")
+        for width, height in ((1440, 900), (1024, 768)):
+            page = browser.new_page(viewport={"width": width, "height": height})
+            page.goto(url, wait_until="networkidle")
+            page.locator("#human .human-empty").wait_for(state="visible", timeout=5000)
+            before = page.evaluate("""() => ({
+                humanH: document.getElementById('human-section').getBoundingClientRect().height,
+                tilesTop: document.getElementById('tiles').getBoundingClientRect().top,
+                checksTop: document.getElementById('checks').getBoundingClientRect().top,
+                overflowX: document.documentElement.scrollWidth - window.innerWidth,
+            })""")
+            assert before["humanH"] == 260.0
+            assert before["overflowX"] <= 1
+
+            # Enqueue a wide plan approval + 4 single approvals.
+            p_rec = plans.request(
+                {
+                    "plan": "INV-14 on v1.0.0",
+                    "version": "v1.0.0",
+                    "check": "INV-14",
+                    "label": "Cumulative refunds cannot exceed captured total",
+                    "budget": 6,
+                    "ttl_s": 600,
+                    "rules": ["refund", "cancel"],
+                    "personas": ["acme_agent", "sub_agent"],
+                    "variations": ["partial refund"],
+                    "endpoints": [
+                        {
+                            "method": "POST",
+                            "template": "/api/v1/bookings/{id}/refunds",
+                            "rule": "refund",
+                            "amount": 5000,
+                            "example_body": {"booking_id": "BK-1000", "amount": 5000, "reason": "partial"},
+                        }
+                    ],
+                },
+                "acme_agent",
+            )
+            a_ids = [
+                queue.request(
+                    "refund",
+                    "POST",
+                    f"http://127.0.0.1:8000/api/v1/bookings/BK-{i}/refunds",
+                    f"fp-shift-{width}-{i}",
+                    "acme_agent",
+                    f"shift test {i}",
+                )["id"]
+                for i in range(4)
+            ]
+            page.wait_for_function(
+                "() => document.querySelectorAll('#human .human-card').length === 5",
+                timeout=5000,
+            )
+            during = page.evaluate("""() => ({
+                humanH: document.getElementById('human-section').getBoundingClientRect().height,
+                tilesTop: document.getElementById('tiles').getBoundingClientRect().top,
+                checksTop: document.getElementById('checks').getBoundingClientRect().top,
+                overflowX: document.documentElement.scrollWidth - window.innerWidth,
+            })""")
+            assert during["humanH"] == 260.0, during
+            assert during["tilesTop"] == before["tilesTop"], (before, during)
+            assert during["checksTop"] == before["checksTop"], (before, during)
+            assert during["overflowX"] <= 1, (width, during)
+
+            # Clear all approvals and confirm zero shift returning to empty state.
+            plans.deny(p_rec["id"], "tester", "done")
+            for aid in a_ids:
+                queue.deny(aid, "tester", "done")
+            page.locator("#human .human-empty").wait_for(state="visible", timeout=5000)
+            after = page.evaluate("""() => ({
+                humanH: document.getElementById('human-section').getBoundingClientRect().height,
+                tilesTop: document.getElementById('tiles').getBoundingClientRect().top,
+                checksTop: document.getElementById('checks').getBoundingClientRect().top,
+            })""")
+            assert after["humanH"] == 260.0, after
+            assert after["tilesTop"] == before["tilesTop"], (before, after)
+            assert after["checksTop"] == before["checksTop"], (before, after)
+            page.close()
         browser.close()
